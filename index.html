@@ -28,7 +28,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="キヴォトス検定">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>html,body{margin:0}[hidden]{display:none!important}.online{margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.online .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 4px rgba(46,204,113,.2)}img{max-width:100%}</style>
+<style>html,body{margin:0}[hidden]{display:none!important}.notice{margin:0 0 16px;padding:12px 16px;border-radius:16px;background:var(--blue2);border:1px solid var(--line);font-size:14px;line-height:1.6}.notice b{display:block;color:var(--blue)}.online{margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.online .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 4px rgba(46,204,113,.2)}img{max-width:100%}</style>
 </head>
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -583,6 +583,11 @@ function installUI(){
   return `<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><h3 style="margin:0 0 8px;font-size:17px">アプリとしてホーム画面に置く</h3>${how}</div>`}
 $('#shbtn').onclick=()=>{const p=$('#shpanel');p.hidden=!p.hidden;$('#shbtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){$('#shbody').innerHTML=shareUI('ブルアカのファンクイズ「キヴォトス検定」で遊ぼう！ネタバレなし・ありの2部門 #ブルアカ #キヴォトス検定');wireShare(p);$('#shbody').insertAdjacentHTML('beforeend',installUI());const ib=$('#inst');if(ib)ib.onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;ib.remove()}}};
 const bkey=(m,k)=>k==='rate'?'rate_'+m:m+'_'+k;
+/* 2026-12-01 ランキングリセット：これより前の点数・レート・戦績は読み込み時に無視し、次の書き込みで消す */
+const RESET_AT=Date.parse('2026-12-01T04:45:00Z');
+function cleanRec(d){d={...d};for(const m of ['s','x']){for(const k of ['choice','type','who']){const K=m+'_'+k;if(!((d[K+'_at']||0)>=RESET_AT)){delete d[K];delete d[K+'_at']}}
+  if(!((d['rate_'+m+'_at']||0)>=RESET_AT)){for(const K of ['rate_'+m,'rate_'+m+'_at','games_'+m,'wins_'+m])delete d[K]}}return d}
+if(store.get('season',0)!==2){store.set('best',{});store.set('season',2)}
 let mode=store.get('mode','s');
 let nick=store.get('nick','');
 let myImg=store.get('img',null);
@@ -620,7 +625,7 @@ async function boot(){
   C.use('user').then(async u=>{user=u;if(u){try{uid=await u.id()}catch(e){}try{canWrite=await u.can('data.write')}catch(e){}}refreshRank()});
   C.use('db').then(d=>{db=d;if(!d){dbState='off';refreshRank();return}
     const to=setTimeout(()=>{if(dbState==='loading'){dbState='slow';refreshRank()}},10000);
-    d.collection('scores').limit(1000).onSnapshot(s=>{clearTimeout(to);dbState='ok';scores=s.docs.map(x=>({id:x.id,...x.data()}));refreshRank()},e=>{clearTimeout(to);dbState='err';refreshRank()});
+    d.collection('scores').limit(1000).onSnapshot(s=>{clearTimeout(to);dbState='ok';scores=s.docs.map(x=>({id:x.id,...cleanRec(x.data()||{})}));refreshRank()},e=>{clearTimeout(to);dbState='err';refreshRank()});
   });
   C.use('room').then(r=>{room=r;roomDone=true;if(r){r.presence({on:1}).catch(()=>{});r.onPeers(()=>{if(view==='lobby')renderLobbyList();updateOnline()})}updateOnline();if(view==='lobby')lobby()});
 }
@@ -630,6 +635,7 @@ function home(){
   clearT();leaveBattle();view='home';
   const sp=mode==='x';
   app.innerHTML=`
+  <p class="notice"><b>お知らせ（12/1）</b>ランキングをリセットしました。新ルール：ランキングに載るのは「ミックス」（毎回 初級3・中級4・上級3 の固定配分）のプレイだけです。対戦レートも1500からやり直しです。</p>
   ${sp?'<p class="warn"><b>ネタバレあり</b>：メインストーリー（Vol.1〜最終編）の展開や正体に関わる問題が出ます。</p>':''}
   <div class="home">
     <div class="plays">
@@ -640,6 +646,7 @@ function home(){
       <button class="play pk" data-go="who"><span class="ic">?</span><span><b>誰でしょう？クイズ</b><span>所属・趣味・武器などのヒントから生徒を当てる。少ないヒントで当てるほど高得点</span></span><span class="go">›</span></button>
       <button class="play" data-go="battle"><span class="ic">VS</span><span><b>オンライン対戦</b><span>マッチングで自動対戦、またはルームで友だちと。勝つとレートが上がる</span></span><span class="go">›</span></button>
       <p class="online" id="online" ${room?'':'hidden'}></p>
+      <p class="note" id="total" hidden></p>
       <p class="note">収録問題：ネタバレなし ${Q.filter(q=>q.mode==='s').length}問／ネタバレあり ${Q.filter(q=>q.mode==='x').length}問</p>
     </div>
     <section class="panel"><h2>ランキング<small style="font-size:14px;color:var(--mute);font-weight:700">（${mode==='x'?'ネタバレあり':'ネタバレなし'}部門）</small></h2><div class="tabs" id="tabs"></div><div id="rank"></div></section>
@@ -658,7 +665,8 @@ function home(){
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(!nick){nick='先生'+Math.floor(Math.random()*900+100);store.set('nick',nick)}g==='battle'?lobby():start(g)});
   refreshRank();updateOnline();
 }
-function refreshRank(){
+function updateTotal(){const el=$('#total');if(!el)return;if(dbState!=='ok'||!scores.length){el.hidden=true;return}el.hidden=false;el.innerHTML=`これまでに遊んでくれた先生：<b>${scores.length}</b>人`}
+function refreshRank(){updateTotal();
   const t=$('#tabs'),el=$('#rank');if(!t||!el)return;
   t.innerHTML=KINDS.map(([k,l])=>`<button data-t="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
   t.querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;store.set('tab',tab);refreshRank()});
@@ -686,7 +694,7 @@ async function applyRate(g,ps){
   const nr=Math.max(0,R0+delta);
   B.rateMsg=`${md==='x'?'ネタバレあり':'ネタバレなし'}部門のレート ${R0} → ${nr}（${delta>=0?'+':''}${delta}）`;
   if(!db||!uid||canWrite===false){B.rateMsg+='　※閲覧のみの権限のため記録されません';return}
-  try{const ref=db.doc('scores/'+uid);const sn=await ref.get();const cur=sn.exists?sn.data():{};
+  try{const ref=db.doc('scores/'+uid);const sn=await ref.get();const cur=sn.exists?cleanRec(sn.data()):{};
     await ref.set({...cur,nick,icon,...(icon==='img'&&myImg?{img:myImg}:{}),['rate_'+md]:nr,['rate_'+md+'_at']:Date.now(),['games_'+md]:(cur['games_'+md]||0)+1,['wins_'+md]:(cur['wins_'+md]||0)+(won?1:0)});
     if(B)B.named.presence({rate:{s:md==='s'?nr:myRate('s'),x:md==='x'?nr:myRate('x')}}).catch(()=>{});
   }catch(e){B.rateMsg+='　※保存に失敗しました'}
@@ -695,17 +703,17 @@ async function applyRate(g,ps){
 async function syncProfile(show){
   const im=()=>$('#imsg');
   if(!db||!uid||canWrite===false){if(show&&im())im().textContent=icon==='img'?'画像はこの端末で表示されます（ほかの人に見せるには参加者以上の権限が必要です）':'';return}
-  try{const ref=db.doc('scores/'+uid);const sn=await ref.get();const cur=sn.exists?sn.data():{};
+  try{const ref=db.doc('scores/'+uid);const sn=await ref.get();const cur=sn.exists?cleanRec(sn.data()):{};
     const nx={...cur,nick,icon};if(icon==='img'&&myImg)nx.img=myImg;else delete nx.img;
     await ref.set(nx);if(show&&im())im().textContent='アイコン画像を設定しました。対戦相手とランキングにも表示されます。';
   }catch(e){if(show&&im())im().textContent='画像の保存に失敗しました（この端末では使えます）'}
 }
 async function saveScore(board,score,dif){
   const bk=dif?board+'_d'+dif:board;const best=store.get('best',{});if(!(best[bk]>=score)){best[bk]=score;store.set('best',best)}
-  if(dif)return 'practice';
-  if(!db||!uid||canWrite===false)return 'local';
+  if(!db||!uid||canWrite===false)return dif?'practice':'local';
+  if(dif){try{const ref=db.doc('scores/'+uid);const sn=await ref.get();const cur=sn.exists?cleanRec(sn.data()):{};await ref.set({...cur,nick,icon,...(icon==='img'&&myImg?{img:myImg}:{})})}catch(e){}return 'practice'}
   try{
-    const ref=db.doc('scores/'+uid);const snap=await ref.get();const cur=snap.exists?snap.data():{};
+    const ref=db.doc('scores/'+uid);const snap=await ref.get();const cur=snap.exists?cleanRec(snap.data()):{};
     if(typeof cur[board]==='number'&&cur[board]>=score){if(cur.nick!==nick||cur.icon!==icon)await ref.set({...cur,nick,icon,...(icon==='img'&&myImg?{img:myImg}:{})});return 'kept'}
     await ref.set({...cur,nick,icon,...(icon==='img'&&myImg?{img:myImg}:{}),[board]:score,[board+'_at']:Date.now()});return 'saved';
   }catch(e){return 'fail'}
