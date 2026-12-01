@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>キヴォトス検定｜ブルアカ クイズ（ネタバレなし・ネタバレあり）</title>
-<meta name="description" content="ブルーアーカイブのファンメイド非公式クイズ。ネタバレなし／ありの2部門、4択・早押し入力・誰でしょう？の3形式で全315問＋生徒当て28人。難易度別の得点、ランキング、オンライン対戦（レート戦）つき。">
+<meta name="description" content="ブルーアーカイブのファンメイド非公式クイズ。ネタバレなし／ありの2部門、4択・早押し入力・誰でしょう？の3形式で全347問＋生徒当て28人。難易度別の得点、ランキング、オンライン対戦（レート戦）つき。">
 <link rel="canonical" href="https://aster-kivotos.github.io/kivotos-quiz/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="キヴォトス検定｜ブルアカ ファンクイズ">
-<meta property="og:description" content="ブルーアーカイブのファンメイド非公式クイズ。ネタバレなし／ありの2部門、4択・早押し入力・誰でしょう？の3形式で全315問＋生徒当て28人。難易度別の得点、ランキング、オンライン対戦（レート戦）つき。">
+<meta property="og:description" content="ブルーアーカイブのファンメイド非公式クイズ。ネタバレなし／ありの2部門、4択・早押し入力・誰でしょう？の3形式で全347問＋生徒当て28人。難易度別の得点、ランキング、オンライン対戦（レート戦）つき。">
 <meta property="og:image" content="https://aster-kivotos.github.io/kivotos-quiz/og.jpg">
 <meta property="og:url" content="https://aster-kivotos.github.io/kivotos-quiz/">
 <meta property="og:locale" content="ja_JP">
@@ -19,7 +19,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="キヴォトス検定">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"キヴォトス検定","description":"ブルーアーカイブのファンメイド非公式クイズ。ネタバレなし／ありの2部門、4択・早押し入力・誰でしょう？の3形式で全315問＋生徒当て28人。難易度別の得点、ランキング、オンライン対戦（レート戦）つき。","applicationCategory":"GameApplication","inLanguage":"ja","isAccessibleForFree":true}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"キヴォトス検定","description":"ブルーアーカイブのファンメイド非公式クイズ。ネタバレなし／ありの2部門、4択・早押し入力・誰でしょう？の3形式で全347問＋生徒当て28人。難易度別の得点、ランキング、オンライン対戦（レート戦）つき。","applicationCategory":"GameApplication","inLanguage":"ja","isAccessibleForFree":true}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1288f5">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -196,7 +196,7 @@ footer{color:var(--mute);font-size:12px;margin-top:28px;text-align:center}
 <script src="firebase-shim.js"></script>
 <script>
 // [id, mode(s=ネタバレなし, x=ネタバレあり), category, question, [correct, wrong, wrong, wrong], typed answers(optional)]
-const DIFF={"w_hoshino": 2,"n_hoshino": 1,"y_hoshino": 2,"w_shiroko": 2,"n_shiroko": 1,"y_shiroko": 2,"w_aru": 2,"n_aru": 1,"y_aru": 2,"w_kayoko": 3,"n_kayoko": 2,"y_kayoko": 3,"w_haruka": 3,"n_haruka": 2,"y_haruka": 3,"w_chinatsu": 3,"n_chinatsu": 2,"y_chinatsu": 3,"w_haruna": 2,"n_haruna": 1,"y_haruna": 2,"w_izumi": 3,"n_izumi": 2,"y_izumi": 3,"w_sena": 3,"n_sena": 3,"y_sena": 3,"w_azusa": 2,"n_azusa": 1,"y_azusa": 2,"w_momoi": 2,"n_momoi": 1,"y_momoi": 2,"w_yuuka": 2,"n_yuuka": 1,"y_yuuka": 2,"w_karin": 3,"n_karin": 2,"y_karin": 3,"w_koyuki": 3,"n_koyuki": 3,"y_koyuki": 3,"w_chihiro": 3,"n_chihiro": 3,"y_chihiro": 3,"w_himari": 3,"n_himari": 2,"y_himari": 3,"w_koharu": 3,"n_koharu": 2,"y_koharu": 3,"w_kirino": 3,"n_kirino": 2,"y_kirino": 3,"w_miyako": 3,"n_miyako": 2,"y_miyako": 3,"w_wakamo": 2,"n_wakamo": 1,"y_wakamo": 2,"w_kanna": 3,"n_kanna": 2,"y_kanna": 3,"w_michiru": 3,"n_michiru": 2,"y_michiru": 3,"w_izuna": 3,"n_izuna": 2,"y_izuna": 3,"w_shun": 3,"n_shun": 2,"y_shun": 3,"w_kokona": 3,"n_kokona": 2,"y_kokona": 3,"w_cherino": 3,"n_cherino": 2,"y_cherino": 3,"w_toki": 3,"n_toki": 3,"y_toki": 3,"w_rio": 3,"n_rio": 3,"y_rio": 3,"q01": 2,"q02": 2,"q03": 2,"q04": 3,"q05": 3,"q06": 3,"q07": 3,"q08": 2,"q09": 3,"q10": 2,"q11": 3,"q12": 3,"q13": 3,"q14": 3,"q15": 3,"q16": 2,"q17": 3,"q18": 3,"q19": 3,"q20": 3,"q21": 3,"q22": 3,"q23": 3, "u01": 2,"u02": 2,"u03": 1,"u04": 3,"u05": 2,"u06": 3,"u07": 2,"u08": 2,"u09": 1,"u10": 3,"u11": 2,"u12": 2,"u13": 3,"u14": 2,"u15": 2,"u16": 3,"u17": 2,"u18": 1,"u19": 1,"u20": 3,"u21": 2,"u22": 1,"u23": 2,"v01": 2,"v02": 3,"v03": 3,"v04": 3,"v05": 2,"v06": 2,"v07": 1, "t01": 1,"t02": 1,"t03": 3,"t04": 3,"t05": 2,"t06": 2,"t07": 2,"t08": 1,"t09": 2,"t10": 3,"t11": 3,"t12": 1,"t13": 2,"t14": 2,"t15": 2,"t16": 2,"t17": 3,"t18": 2,"t19": 3,"t20": 3,"t21": 2,"t22": 3,"t23": 3,"t24": 2,"t25": 3,"t26": 3,"t27": 2,"t28": 2,"t29": 3,"t30": 2,"t31": 2,"t32": 2,"t33": 3,"t34": 3,"t35": 3,"t36": 3,"t37": 3,"t38": 2, "x23": 1, "x20": 1, "x19": 1, "x04": 1, "x02": 1, "s01": 1, "s02": 1, "s03": 1, "s04": 1, "s06": 1, "s07": 1, "s08": 1, "s21": 1, "s22": 1, "s23": 1, "s25": 1, "s26": 1, "s27": 1, "s28": 1, "s33": 1, "s35": 1, "s42": 1, "s44": 1, "s49": 1, "s51": 1, "s52": 1, "s54": 1, "s56": 1, "x01": 1, "x03": 1, "x07": 1, "x12": 1, "x17": 1, "s05": 3, "s13": 3, "s14": 3, "s15": 3, "s16": 3, "s30": 3, "s31": 3, "s32": 3, "s39": 3, "s40": 3, "s41": 3, "s47": 3, "s48": 3, "s50": 3, "s53": 3, "s59": 3, "s60": 3, "s61": 3, "s62": 3, "s64": 3, "s65": 3, "s66": 3, "s67": 3, "s68": 3, "s69": 3, "s70": 3, "s71": 3, "x09": 3, "x10": 3, "x11": 3, "x13": 3, "x15": 3, "x16": 3, "x26": 3, "x27": 3, "x28": 3, "x29": 3, "x32": 3, "x34": 3,"r_hoshino":2,"r_shiroko":2,"r_aru":2,"r_kayoko":2,"r_haruka":2,"r_chinatsu":2,"r_haruna":2,"r_izumi":2,"r_sena":3,"r_azusa":2,"r_momoi":2,"r_yuuka":2,"r_karin":2,"r_koyuki":3,"r_chihiro":3,"r_himari":2,"r_koharu":2,"r_kirino":2,"r_miyako":2,"r_wakamo":2,"r_kanna":2,"r_michiru":2,"r_izuna":2,"r_shun":2,"r_kokona":2,"r_cherino":2,"r_toki":3,"r_rio":3,"s72":2,"s73":2,"s74":2,"s75":3,"s76":2,"s77":2,"s78":1,"s79":2,"s80":2,"s81":2,"s82":2,"x36":2};
+const DIFF={"w_hoshino": 2,"n_hoshino": 1,"y_hoshino": 2,"w_shiroko": 2,"n_shiroko": 1,"y_shiroko": 2,"w_aru": 2,"n_aru": 1,"y_aru": 2,"w_kayoko": 3,"n_kayoko": 2,"y_kayoko": 3,"w_haruka": 3,"n_haruka": 2,"y_haruka": 3,"w_chinatsu": 3,"n_chinatsu": 2,"y_chinatsu": 3,"w_haruna": 2,"n_haruna": 1,"y_haruna": 2,"w_izumi": 3,"n_izumi": 2,"y_izumi": 3,"w_sena": 3,"n_sena": 3,"y_sena": 3,"w_azusa": 2,"n_azusa": 1,"y_azusa": 2,"w_momoi": 2,"n_momoi": 1,"y_momoi": 2,"w_yuuka": 2,"n_yuuka": 1,"y_yuuka": 2,"w_karin": 3,"n_karin": 2,"y_karin": 3,"w_koyuki": 3,"n_koyuki": 3,"y_koyuki": 3,"w_chihiro": 3,"n_chihiro": 3,"y_chihiro": 3,"w_himari": 3,"n_himari": 2,"y_himari": 3,"w_koharu": 3,"n_koharu": 2,"y_koharu": 3,"w_kirino": 3,"n_kirino": 2,"y_kirino": 3,"w_miyako": 3,"n_miyako": 2,"y_miyako": 3,"w_wakamo": 2,"n_wakamo": 1,"y_wakamo": 2,"w_kanna": 3,"n_kanna": 2,"y_kanna": 3,"w_michiru": 3,"n_michiru": 2,"y_michiru": 3,"w_izuna": 3,"n_izuna": 2,"y_izuna": 3,"w_shun": 3,"n_shun": 2,"y_shun": 3,"w_kokona": 3,"n_kokona": 2,"y_kokona": 3,"w_cherino": 3,"n_cherino": 2,"y_cherino": 3,"w_toki": 3,"n_toki": 3,"y_toki": 3,"w_rio": 3,"n_rio": 3,"y_rio": 3,"q01": 2,"q02": 2,"q03": 2,"q04": 3,"q05": 3,"q06": 3,"q07": 3,"q08": 2,"q09": 3,"q10": 2,"q11": 3,"q12": 3,"q13": 3,"q14": 3,"q15": 3,"q16": 2,"q17": 3,"q18": 3,"q19": 3,"q20": 3,"q21": 3,"q22": 3,"q23": 3, "u01": 2,"u02": 2,"u03": 1,"u04": 3,"u05": 2,"u06": 3,"u07": 2,"u08": 2,"u09": 1,"u10": 3,"u11": 2,"u12": 2,"u13": 3,"u14": 2,"u15": 2,"u16": 3,"u17": 2,"u18": 1,"u19": 1,"u20": 3,"u21": 2,"u22": 1,"u23": 2,"v01": 2,"v02": 3,"v03": 3,"v04": 3,"v05": 2,"v06": 2,"v07": 1, "t01": 1,"t02": 1,"t03": 3,"t04": 3,"t05": 2,"t06": 2,"t07": 2,"t08": 1,"t09": 2,"t10": 3,"t11": 3,"t12": 1,"t13": 2,"t14": 2,"t15": 2,"t16": 2,"t17": 3,"t18": 2,"t19": 3,"t20": 3,"t21": 2,"t22": 3,"t23": 3,"t24": 2,"t25": 3,"t26": 3,"t27": 2,"t28": 2,"t29": 3,"t30": 2,"t31": 2,"t32": 2,"t33": 3,"t34": 3,"t35": 3,"t36": 3,"t37": 3,"t38": 2, "x23": 1, "x20": 1, "x19": 1, "x04": 1, "x02": 1, "s01": 1, "s02": 1, "s03": 1, "s04": 1, "s06": 1, "s07": 1, "s08": 1, "s21": 1, "s22": 1, "s23": 1, "s25": 1, "s26": 1, "s27": 1, "s28": 1, "s33": 1, "s35": 1, "s42": 1, "s44": 1, "s49": 1, "s51": 1, "s52": 1, "s54": 1, "s56": 1, "x01": 1, "x03": 1, "x07": 1, "x12": 1, "x17": 1, "s05": 3, "s13": 3, "s14": 3, "s15": 3, "s16": 3, "s30": 3, "s31": 3, "s32": 3, "s39": 3, "s40": 3, "s41": 3, "s47": 3, "s48": 3, "s50": 3, "s53": 3, "s59": 3, "s60": 3, "s61": 3, "s62": 3, "s64": 3, "s65": 3, "s66": 3, "s67": 3, "s68": 3, "s69": 3, "s70": 3, "s71": 3, "x09": 3, "x10": 3, "x11": 3, "x13": 3, "x15": 3, "x16": 3, "x26": 3, "x27": 3, "x28": 3, "x29": 3, "x32": 3, "x34": 3,"r_hoshino":2,"r_shiroko":2,"r_aru":2,"r_kayoko":2,"r_haruka":2,"r_chinatsu":2,"r_haruna":2,"r_izumi":2,"r_sena":3,"r_azusa":2,"r_momoi":2,"r_yuuka":2,"r_karin":2,"r_koyuki":3,"r_chihiro":3,"r_himari":2,"r_koharu":2,"r_kirino":2,"r_miyako":2,"r_wakamo":2,"r_kanna":2,"r_michiru":2,"r_izuna":2,"r_shun":2,"r_kokona":2,"r_cherino":2,"r_toki":3,"r_rio":3,"s72":2,"s73":2,"s74":2,"s75":3,"s76":2,"s77":2,"s78":1,"s79":2,"s80":2,"s81":2,"s82":2,"x36":2,"a01":2,"a02":2,"a03":2,"a04":2,"a05":1,"a06":2,"a07":3,"a08":2,"a09":3,"a10":3,"a11":2,"a12":3,"a13":3,"a14":3,"a15":3,"a16":2,"a17":3,"a18":3,"a19":3,"a20":2,"a21":2,"a22":2,"a23":2,"a24":2,"a25":2,"a26":2,"a27":3,"a28":3,"a29":3,"a30":2,"b01":2,"b02":2};
 const QS = [
 ["s01","s","基本","先生が顧問を務める、連邦生徒会直属の組織は？",["シャーレ","正義実現委員会","風紀委員会","セミナー"],["シャーレ","schale","s.c.h.a.l.e"]],
 ["s02","s","基本","物語の舞台となる学園都市の名前は？",["キヴォトス","ネオアカデミア","アトランティス","エリュシオン"],["キヴォトス"]],
@@ -455,7 +455,7 @@ const QS = [
 ["q03", "s", "ゲヘナ", "負傷者を「死体」と呼ぶ、救急医学部の部長は？", ["氷室セナ", "火宮チナツ", "愛清フウカ", "天雨アコ"], ["セナ", "氷室セナ"]],
 ["q04", "s", "ミレニアム", "早瀬ユウカの誕生日は？", ["3月14日", "2月14日", "4月26日", "7月7日"], ["3月14日", "3/14"]],
 ["q05", "s", "ミレニアム", "早瀬ユウカの誕生日にちなんだ記念日は？", ["円周率の日", "バレンタインデー", "七夕", "ひな祭り"], ["円周率の日"]],
-["q06", "s", "ミレニアム", "C&Cで唯一の2年生で、身長170cmの生徒は？", ["角楯カリン", "一之瀬アスナ", "室笠アカネ", "美甘ネル"], ["カリン", "角楯カリン"]],
+["q06", "s", "ミレニアム", "C&Cの2年生で、身長170cmの生徒は？", ["角楯カリン", "一之瀬アスナ", "室笠アカネ", "美甘ネル"], ["カリン", "角楯カリン"]],
 ["q07", "s", "ミレニアム", "各務チヒロの誕生日は？", ["4月26日", "3月14日", "2月14日", "12月25日"], ["4月26日", "4/26"]],
 ["q08", "s", "各校", "射撃がとても下手なことで知られるヴァルキューレの生徒は？", ["中務キリノ", "合歓垣フブキ", "尾刃カンナ", "月雪ミヤコ"], ["キリノ", "中務キリノ"]],
 ["q09", "s", "各校", "尾刃カンナの異名は？", ["狂犬", "鬼教官", "氷の女王", "黒き猟犬"], ["狂犬", "きょうけん"]],
@@ -512,7 +512,39 @@ const QS = [
 ["r_kokona", "s", "固有武器", "固有武器「レディーの気品」を使う生徒は？", ["春原ココナ", "陸八魔アル", "月雪ミヤコ", "白洲アズサ"], ["ココナ", "春原ココナ"]],
 ["r_cherino", "s", "固有武器", "固有武器「チーストカ」を使う生徒は？", ["連河チェリノ", "下江コハル", "明星ヒマリ", "才羽モモイ"], ["チェリノ", "連河チェリノ"]],
 ["r_toki", "x", "固有武器", "固有武器「シークレットタイム」を使う生徒は？", ["飛鳥馬トキ", "春原シュン", "各務チヒロ", "白洲アズサ"], ["トキ", "飛鳥馬トキ"]],
-["r_rio", "x", "固有武器", "固有武器「立案者」を使う生徒は？", ["調月リオ", "狐坂ワカモ", "陸八魔アル", "鬼方カヨコ"], ["リオ", "調月リオ"]]
+["r_rio", "x", "固有武器", "固有武器「立案者」を使う生徒は？", ["調月リオ", "狐坂ワカモ", "陸八魔アル", "鬼方カヨコ"], ["リオ", "調月リオ"]],
+["a01", "s", "アビドス", "奥空アヤネが対策委員会で担当している役割は？", ["書記", "会計", "委員長", "広報"], ["書記", "しょき"]],
+["a02", "s", "ゲヘナ", "浅黄ムツキと幼なじみの、便利屋68の生徒は？", ["陸八魔アル", "鬼方カヨコ", "伊草ハルカ", "黒舘ハルナ"], ["アル", "陸八魔アル"]],
+["a03", "s", "ゲヘナ", "空崎ヒナは何年生？", ["3年生", "1年生", "2年生", "4年生"]],
+["a04", "s", "ゲヘナ", "風紀委員会で「切り込み隊長」とされる生徒は？", ["銀鏡イオリ", "天雨アコ", "火宮チナツ", "空崎ヒナ"], ["イオリ", "銀鏡イオリ"]],
+["a05", "s", "ゲヘナ", "万魔殿の議長・羽沼マコトが強い敵対心を抱いている相手は？", ["空崎ヒナ", "剣先ツルギ", "美甘ネル", "尾刃カンナ"], ["ヒナ", "空崎ヒナ"]],
+["a06", "s", "ゲヘナ", "11歳で初等部からスカウトされた万魔殿の生徒は？", ["丹花イブキ", "棗イロハ", "羽沼マコト", "赤司ジュンコ"], ["イブキ", "丹花イブキ"]],
+["a07", "s", "ゲヘナ", "キヴォトスの大食い大会で常にチャンピオンの、美食研究会の生徒は？", ["鰐渕アカリ", "赤司ジュンコ", "獅子堂イズミ", "黒舘ハルナ"], ["アカリ", "鰐渕アカリ"]],
+["a08", "s", "ゲヘナ", "給食部の部長は？", ["愛清フウカ", "牛牧ジュリ", "下倉メグ", "鬼怒川カスミ"], ["フウカ", "愛清フウカ"]],
+["a09", "s", "ゲヘナ", "料理の腕が壊滅的とされる、給食部の生徒は？", ["牛牧ジュリ", "愛清フウカ", "赤司ジュンコ", "鰐渕アカリ"], ["ジュリ", "牛牧ジュリ"]],
+["a10", "s", "ゲヘナ", "温泉開発部の部長・鬼怒川カスミは何年生？", ["2年生", "1年生", "3年生", "4年生"]],
+["a11", "s", "トリニティ", "桐藤ナギサと幼なじみのティーパーティーのメンバーは？", ["聖園ミカ", "剣先ツルギ", "浦和ハナコ", "歌住サクラコ"], ["ミカ", "聖園ミカ"]],
+["a12", "s", "トリニティ", "正義実現委員会で仲裁や外交を担当する、糸目の生徒は？", ["仲正イチカ", "静山マシロ", "羽川ハスミ", "守月スズミ"], ["イチカ", "仲正イチカ"]],
+["a13", "s", "トリニティ", "手榴弾マニアの一面を持つ、トリニティ自警団の生徒は？", ["守月スズミ", "宇沢レイサ", "杏山カズサ", "栗村アイリ"], ["スズミ", "守月スズミ"]],
+["a14", "s", "トリニティ", "図書委員長・古関ウイの異名は？", ["古書館の魔術師", "図書館の番人", "本の虫", "知識の女王"]],
+["a15", "s", "トリニティ", "放課後スイーツ部の創立者は？", ["栗村アイリ", "杏山カズサ", "柚鳥ナツ", "伊原木ヨシミ"], ["アイリ", "栗村アイリ"]],
+["a16", "s", "トリニティ", "栗村アイリがハマっている味は？", ["チョコミント", "抹茶", "いちご", "キャラメル"], ["チョコミント"]],
+["a17", "s", "トリニティ", "歌住サクラコがつい釣られてしまうものは？", ["限定スイーツ", "新作ゲーム", "ペロログッズ", "温泉旅行"]],
+["a18", "s", "トリニティ", "シスターフッドで若葉ヒナタが担っている役目は？", ["物品の管理", "会計", "聖歌隊の指揮", "広報"]],
+["a19", "s", "トリニティ", "何かとスイーツにたとえたがる、放課後スイーツ部の生徒は？", ["柚鳥ナツ", "杏山カズサ", "伊原木ヨシミ", "栗村アイリ"], ["ナツ", "柚鳥ナツ"]],
+["a20", "s", "ミレニアム", "C&Cのリーダー・美甘ネルは何年生？", ["3年生", "1年生", "2年生", "4年生"]],
+["a21", "s", "ミレニアム", "エンジニア部の猫塚ヒビキの趣味は？", ["コスプレ", "釣り", "料理", "天体観測"], ["コスプレ"]],
+["a22", "s", "ミレニアム", "特技が盗聴の、ヴェリタスの生徒は？", ["音瀬コタマ", "小塗マキ", "各務チヒロ", "明星ヒマリ"], ["コタマ", "音瀬コタマ"]],
+["a23", "s", "ミレニアム", "ゲーム開発部の部長・花岡ユズは何年生？", ["1年生", "2年生", "3年生", "4年生"]],
+["a24", "s", "ヴァルキューレ", "合歓垣フブキの好物は？", ["ドーナツ", "プリン", "ラーメン", "たい焼き"], ["ドーナツ", "どーなつ"]],
+["a25", "s", "百鬼夜行", "高身長がコンプレックスの、忍術研究部の生徒は？", ["大野ツクヨ", "久田イズナ", "千鳥ミチル", "春日ツバキ"], ["ツクヨ", "大野ツクヨ"]],
+["a26", "s", "山海経", "玄武商会の会長は？", ["朱城ルミ", "近衛ミナ", "竜華キサキ", "春原シュン"], ["ルミ", "朱城ルミ"]],
+["a27", "s", "山海経", "玄龍門の近衛ミナが好きな映画のジャンルは？", ["ノワール映画", "恋愛映画", "ホラー映画", "アニメ映画"]],
+["a28", "s", "レッドウィンター", "レッドウィンター事務局で秘書室長を務める生徒は？", ["佐城トモエ", "安守ミノリ", "連河チェリノ", "中務キリノ"], ["トモエ", "佐城トモエ"]],
+["a29", "s", "レッドウィンター", "工務部の部長・安守ミノリの趣味は？", ["ストライキやデモの工作", "バードウォッチング", "ボルシチ作り", "雪像づくり"]],
+["a30", "s", "アビドス", "奥空アヤネは何年生？", ["1年生", "2年生", "3年生", "4年生"]],
+["b01", "x", "Vol.3", "アリウススクワッドで、大きなロケットランチャーを持つ生徒は？", ["戒野ミサキ", "槌永ヒヨリ", "秤アツコ", "錠前サオリ"], ["ミサキ", "戒野ミサキ"]],
+["b02", "x", "Vol.3", "アリウススクワッドの狙撃手は？", ["槌永ヒヨリ", "戒野ミサキ", "錠前サオリ", "秤アツコ"], ["ヒヨリ", "槌永ヒヨリ"]]
 ];
 
 const PROF=[{"n": "小鳥遊ホシノ", "m": "s", "d": 1, "h": ["昼寝が大好きで、年寄りのような話し方をする", "固有武器は「Eye of Horus」", "武器種はショットガン・アビドス高等学校", "対策委員会の委員長（3年生）"]}, {"n": "砂狼シロコ", "m": "s", "d": 1, "h": ["自転車で常人離れした距離を走る", "銀行強盗を妄想することがある", "固有武器は「WHITE FANG 465」", "武器種はアサルトライフル・アビドス高等学校", "対策委員会"]}, {"n": "陸八魔アル", "m": "s", "d": 1, "h": ["悪のカリスマを目指しているが、よくボロが出る", "固有武器は「ワインレッド・アドマイアー」", "武器種はスナイパーライフル・ゲヘナ学園", "便利屋68の社長（2年生）"]}, {"n": "鬼方カヨコ", "m": "s", "d": 2, "h": ["メタル音楽を聴く", "怖い見た目で誤解されがちだが、便利屋68で一番の常識人", "固有武器は「デモンズロア」", "武器種はハンドガン・ゲヘナ学園", "便利屋68の課長（3年生）"]}, {"n": "伊草ハルカ", "m": "s", "d": 2, "h": ["自己評価がとても低いが、爆発物が好き", "固有武器は「ブローアウェイ」", "武器種はショットガン・ゲヘナ学園", "便利屋68（1年生）"]}, {"n": "火宮チナツ", "m": "s", "d": 2, "h": ["かわいい動物の前では表情がやわらぐ", "元は救急医学部に所属していた", "固有武器は「サポートポインター」", "武器種はハンドガン・ゲヘナ学園", "風紀委員会（1年生）"]}, {"n": "黒舘ハルナ", "m": "s", "d": 1, "h": ["期待外れの料理を出した店を爆破する", "固有武器は「アイディール」", "武器種はスナイパーライフル・ゲヘナ学園", "美食研究会の会長（3年生）"]}, {"n": "獅子堂イズミ", "m": "s", "d": 2, "h": ["キャットフードまで食べてしまう", "固有武器は「デイリーカトラリー」", "武器種はマシンガン・ゲヘナ学園", "美食研究会（2年生）"]}, {"n": "氷室セナ", "m": "s", "d": 3, "h": ["負傷者を「死体」と呼ぶ", "固有武器は「救急用突入キット」", "武器種はグレネードランチャー・ゲヘナ学園", "救急医学部の部長"]}, {"n": "白洲アズサ", "m": "s", "d": 1, "h": ["「趣味や興味のあることは特にない」とされる", "固有武器は「Et Omnia Vanitas」", "武器種はアサルトライフル・トリニティ総合学園", "補習授業部"]}, {"n": "才羽モモイ", "m": "s", "d": 1, "h": ["双子の妹ミドリより元気で明るいゲーマー", "固有武器は「ユニーク・アイディア」", "武器種はアサルトライフル・ミレニアムサイエンススクール", "ゲーム開発部"]}, {"n": "早瀬ユウカ", "m": "s", "d": 1, "h": ["誕生日は3月14日（円周率の日）", "そろばんが得意な計算の天才", "固有武器は「ロジック&リーズン」", "武器種はサブマシンガン・ミレニアムサイエンススクール", "セミナーの会計"]}, {"n": "角楯カリン", "m": "s", "d": 2, "h": ["身長170cm", "数学が苦手", "固有武器は「ホークアイ」", "武器種はスナイパーライフル・ミレニアムサイエンススクール", "C&C（2年生）"]}, {"n": "黒崎コユキ", "m": "s", "d": 3, "h": ["誕生日はバレンタインデー", "暗号解読が得意", "固有武器は「マリ・ガン」", "武器種はマシンガン・ミレニアムサイエンススクール", "セミナー"]}, {"n": "各務チヒロ", "m": "s", "d": 3, "h": ["ヴェリタスで一番まじめな凄腕ハッカー", "固有武器は「バックドア」", "武器種はアサルトライフル・ミレニアムサイエンススクール", "ヴェリタスの副部長"]}, {"n": "明星ヒマリ", "m": "s", "d": 2, "h": ["車椅子で移動する天才ハッカー", "固有武器は「高嶺の花」", "武器種はハンドガン・ミレニアムサイエンススクール", "特異現象捜査部の部長"]}, {"n": "下江コハル", "m": "s", "d": 2, "h": ["補習授業部に所属している", "固有武器は「ジャスティス・ブラック」", "武器種はスナイパーライフル・トリニティ総合学園", "トリニティの生徒"]}, {"n": "中務キリノ", "m": "s", "d": 2, "h": ["熱血でがんばり屋だが、射撃がとても下手", "固有武器は「第3号ヴァルキューレ制式拳銃」", "武器種はハンドガン・ヴァルキューレ警察学校", "生活安全局"]}, {"n": "月雪ミヤコ", "m": "s", "d": 2, "h": ["感情をあまり表に出さないが、仲間思いのリーダー", "固有武器は「RABBIT-31式短機関銃」", "武器種はサブマシンガン・SRT特殊学園", "RABBIT小隊の隊長"]}, {"n": "狐坂ワカモ", "m": "s", "d": 1, "h": ["「災厄の狐」と呼ばれる", "先生に執着している", "固有武器は「真紅の災厄」", "武器種はスナイパーライフル・百鬼夜行連合学院", "停学中・七囚人の一人"]}, {"n": "尾刃カンナ", "m": "s", "d": 2, "h": ["容赦ない取り調べから「狂犬」と呼ばれる", "固有武器は「第17号ヴァルキューレ制式拳銃」", "武器種はハンドガン・ヴァルキューレ警察学校", "公安局の局長"]}, {"n": "千鳥ミチル", "m": "s", "d": 2, "h": ["誕生日は「忍者の日」", "忍者のかっこよさを広めたい", "固有武器は「ミチル流オーバーフロー ショットガン」", "武器種はショットガン・百鬼夜行連合学院", "忍術研究部の部長"]}, {"n": "久田イズナ", "m": "s", "d": 2, "h": ["いつも笑顔で、先生を「主殿」と呼んで追いかける", "固有武器は「イズナ流スーパー忍具」", "武器種はサブマシンガン・百鬼夜行連合学院", "忍術研究部（1年生）"]}, {"n": "春原シュン", "m": "s", "d": 2, "h": ["子どもたちに慕われる、優しい教官", "年齢の話題に敏感", "固有武器は「愛のムチ」", "武器種はスナイパーライフル・山海経高級中学校", "梅花園の教官"]}, {"n": "春原ココナ", "m": "s", "d": 2, "h": ["子ども扱いされるのが嫌い", "こっそりニンジンを避けている", "固有武器は「レディーの気品」", "武器種はアサルトライフル・山海経高級中学校", "梅花園の教官（11歳）"]}, {"n": "連河チェリノ", "m": "s", "d": 2, "h": ["権威の象徴として付けひげをしている", "プリンが大好き", "身長128cm", "固有武器は「チーストカ」", "武器種はハンドガン・レッドウィンター連邦学園", "事務局を率いる生徒会長"]}, {"n": "飛鳥馬トキ", "m": "x", "d": 3, "h": ["無表情でまじめ", "調月リオの護衛を務めていた", "固有武器は「シークレットタイム」", "武器種はアサルトライフル・ミレニアムサイエンススクール", "C&C（コードネーム04）"]}, {"n": "調月リオ", "m": "x", "d": 3, "h": ["感情より事実を重んじる冷徹な性格", "固有武器は「立案者」", "武器種はハンドガン・ミレニアムサイエンススクール", "セミナーの前会長"]}];
@@ -522,6 +554,11 @@ const $=s=>document.querySelector(s);
 const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('kq_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kq_'+k,JSON.stringify(v))}catch(e){}}};
+/* 出題履歴：まだ見ていない問題を優先し、全部見たら古く出た順に使う */
+function seenMap(){return store.get('seen',{})}
+function markSeen(id){const m=seenMap();m[id]=Date.now();const ks=Object.keys(m);if(ks.length>1500)ks.sort((a,b)=>m[a]-m[b]).slice(0,ks.length-1500).forEach(k=>delete m[k]);store.set('seen',m)}
+function freshFirst(arr,key,sm){return arr.map((x,i)=>[x,i]).sort((a,b)=>((sm[key(a[0])]||0)-(sm[key(b[0])]||0))||(a[1]-b[1])).map(a=>a[0])}
+function recentSeen(){return Object.entries(seenMap()).sort((a,b)=>b[1]-a[1]).slice(0,250).map(([k,t])=>[k,Math.round(t/60000)])}
 const Q=QS.map(r=>({id:r[0],mode:r[1],cat:r[2],q:r[3],c:r[4],ans:r[5]||null,d:DIFF[r[0]]||2}));
 const DL={0:'ミックス',1:'初級',2:'中級',3:'上級'},BASE={1:100,2:200,3:300};
 const ptsFor=(d,frac)=>Math.round(BASE[d]*(1+0.5*Math.max(0,Math.min(1,frac))));
@@ -563,7 +600,7 @@ const clearT=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[
 /* RNG + shuffle */
 function rng(seed){let s=(seed%2147483646)+1;return()=>(s=s*16807%2147483647)/2147483647}
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pick(m,fmt,n,r,d){let pool=Q.filter(q=>q.mode===m&&(fmt!=='type'||q.ans)&&(!d||q.d===d));return shuffle(pool,r).slice(0,n)}
+function pick(m,fmt,n,r,d,sm){let pool=Q.filter(q=>q.mode===m&&(fmt!=='type'||q.ans)&&(!d||q.d===d));return freshFirst(shuffle(pool,r),q=>q.id,sm||seenMap()).slice(0,n)}
 function norm(s){return String(s).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・･.\-_「」『』、。,!?！？~〜*＊()（）]/g,'')}
 function judge(q,input){const v=norm(input);if(!v)return false;return q.ans.some(a=>norm(a)===v)}
 
@@ -672,7 +709,7 @@ async function saveScore(board,score){
 function start(fmt){
   clearT();view='play';
   const r=rng(Date.now());
-  if(fmt==='who'){const pool=PROF.filter(p=>p.m===mode||(mode==='x'&&p.m==='s'));const sel=shuffle(pool.filter(p=>!diff||p.d===diff),r).slice(0,N);
+  if(fmt==='who'){const pool=PROF.filter(p=>p.m===mode||(mode==='x'&&p.m==='s'));const sel=freshFirst(shuffle(pool.filter(p=>!diff||p.d===diff),r),p=>'w:'+p.n,seenMap()).slice(0,N);
     run={fmt,mode,diff,qs:sel.map(p=>{const others=shuffle(pool.filter(o=>o.n!==p.n),r).slice(0,3).map(o=>({t:o.n,ok:false}));return {p,q:{q:'誰でしょう？ '+p.h[0],c:[p.n],d:p.d,cat:'誰でしょう'},c:shuffle([{t:p.n,ok:true},...others],r)}}),i:0,score:0,log:[]};
     if(!run.qs.length){home();return}next();return}
   run={fmt,mode,diff,qs:pick(mode,fmt,N,r,diff).map(q=>({q,c:shuffle(q.c.map((t,i)=>({t,ok:i===0})),r)})),i:0,score:0,log:[]};
@@ -686,7 +723,7 @@ function setRing(frac,sec){const a=$('#arc'),t=$('#tsec');if(!a)return;a.setAttr
 function next(){
   clearT();
   if(run.i>=run.qs.length)return finish();
-  const it=run.qs[run.i];
+  const it=run.qs[run.i];markSeen(it.p?'w:'+it.p.n:it.q.id);
   run.fmt==='choice'?showChoice(it):run.fmt==='who'?showWho(it):showType(it);
   $('#quit').onclick=home;
 }
@@ -796,7 +833,7 @@ async function enterRoom(code,host,auto){
   view='battle';app.innerHTML='<p class="empty">ルームに接続中…</p>';
   let named;try{named=await room.join('kq-'+code)}catch(e){app.innerHTML='<p class="empty">ルームに入れませんでした。</p><div class="row"><button class="btn" id="b2">もどる</button></div>';$('#b2').onclick=lobby;return}
   B={named,code,host,auto:!!auto,autoAt:0,cfg:{n:10,goal:0,diff},g:host?{mode,diff,n:10,goal:0,ids:[],seed:0,qi:-1,ph:'wait',ep:0}:null,seen:'',score:0,myA:null,unsub:[],qT0:0,lastEp:-1};
-  named.presence({nick,icon,uid:uid||null,rate:{s:myRate('s'),x:myRate('x')},score:0,a:null,host:host||null,g:host?B.g:null}).catch(()=>{});
+  named.presence({sn:recentSeen(),nick,icon,uid:uid||null,rate:{s:myRate('s'),x:myRate('x')},score:0,a:null,host:host||null,g:host?B.g:null}).catch(()=>{});
   if(host)room.presence({host:{code,mode,nick,n:1}}).catch(()=>{});
   B.unsub.push(named.onPeers(()=>battleRender()));
   if(host)timers.push(setInterval(hostTick,250));
@@ -814,7 +851,7 @@ function hostTick(){
 }
 function setG(p){Object.assign(B.g,p);B.named.presence({g:{...B.g}}).catch(()=>{});room.presence({host:{code:B.code,mode:B.g.mode,nick,n:players().length,open:B.g.ph==='wait'||B.g.ph==='end'}}).catch(()=>{});battleRender()}
 function hostStart(){
-  const seed=Math.floor(Math.random()*1e9);const cf=B.cfg;const ids=mixIds(mode,cf.n,rng(seed),cf.diff);
+  const seed=Math.floor(Math.random()*1e9);const cf=B.cfg;const ids=mixIds(mode,cf.n,rng(seed),cf.diff,mergedSeen());
   B.hT=Date.now();setG({mode,diff:cf.diff,n:ids.length,goal:cf.goal,ids,seed,qi:0,ph:'q',ep:B.g.ep+1});
 }
 /* 対戦の出題：選択式・早押し入力・誰でしょう？を混ぜる。id は "t:<qid>"（入力）/"w:<名前>"（誰でしょう）/それ以外は選択式 */
@@ -822,8 +859,9 @@ const BLIM={choice:15,type:20,who:20};
 function bKind(id){id=String(id||'');return id.startsWith('t:')?'type':id.startsWith('w:')?'who':'choice'}
 function bLim(id){return BLIM[bKind(id)]}
 function whoPool(m){return PROF.filter(p=>p.m===m||(m==='x'&&p.m==='s'))}
-function mixIds(m,n,r,d){
-  const ch=pick(m,'choice',999,r,d),ty=shuffle(ch.filter(q=>q.ans),r),wh=shuffle(whoPool(m).filter(p=>!d||p.d===d),r);
+function mergedSeen(){const sm={};players().forEach(p=>{const a=p.presence&&p.presence.sn;if(Array.isArray(a))a.forEach(x=>{if(Array.isArray(x)&&typeof x[0]==='string'){const t=Number(x[1])||0;if(!(sm[x[0]]>=t))sm[x[0]]=t}})});return sm}
+function mixIds(m,n,r,d,sm){sm=sm||{};
+  const ch=pick(m,'choice',999,r,d,sm),ty=freshFirst(shuffle(ch.filter(q=>q.ans),r),q=>q.id,sm),wh=freshFirst(shuffle(whoPool(m).filter(p=>!d||p.d===d),r),p=>'w:'+p.n,sm);
   const used=new Set(),out=[];
   for(let i=0;i<n;i++){const x=r();let id=null;
     if(x<0.2&&wh.length)id='w:'+wh.shift().n;
@@ -857,13 +895,13 @@ function battleRender(){
     const {q,c,k}=it;
     main=`<div class="qtop"><span class="pill">${g.qi+1} / ${g.ids.length}</span>${g.goal?`<span class="pill">目標 ${g.goal}点</span>`:''}<span class="score">${B.score}<small style="font-size:14px"> 点</small></span></div><div class="qcard pop"><div><div class="qno">Q${g.qi+1}・${esc(q.cat)}${k==='type'?'・早押し入力':''}</div>${badge(q.d)}<p class="qtext" id="qt">${k==='type'?'':esc(q.q)}</p>${k==='who'?'<ul class="hints" id="hl"></ul>':''}</div>${ringSVG()}</div>
     ${k==='type'?`<div class="buzz" id="bz"><form class="ansrow" id="af"><input id="ai" autocomplete="off" placeholder="答えを入力（ひらがな・カタカナ可）" aria-label="答え"><button>回答</button></form></div>`:`<div class="choices">${c.map((x,i)=>`<button class="ch" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(x.t)}</span></button>`).join('')}</div>`}<div id="fb"></div>`;
-    B.cur={...it,g}}}
+    B.cur={...it,g};const sid=String(g.ids[g.qi]).replace(/^t:/,'');if(B.markedKey!==g.ep+':'+g.qi){B.markedKey=g.ep+':'+g.qi;markSeen(sid)}}}
   app.innerHTML=`<div class="bgrid"><div>${main}</div><div class="bside">${side}</div></div>`;
   $('#lv').onclick=lobby;
   const st=$('#st');if(st)st.onclick=hostStart;
   app.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{B.cfg[b.dataset.cf]=+b.dataset.v;app.querySelectorAll(`[data-cf="${b.dataset.cf}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));setG({n:B.cfg.n,goal:B.cfg.goal,diff:B.cfg.diff})});
   if(g&&(g.ph==='q'||g.ph==='rev')&&B.cur)battleQ(g);
-  if(g&&g.ph==='end'&&B.ratedEp!==g.ep)applyRate(g,ps);
+  if(g&&g.ph==='end'&&B.ratedEp!==g.ep){applyRate(g,ps);B.named.presence({sn:recentSeen()}).catch(()=>{})}
 }
 function battleQ(g){
   clearT();if(B.host)timers.push(setInterval(hostTick,250));
