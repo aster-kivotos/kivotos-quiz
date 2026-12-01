@@ -78,6 +78,7 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:
 .tabs button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 ol.rank{list-style:none;margin:0;padding:0}
+.rtl{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:var(--pink);border:1px solid var(--pink);border-radius:999px;padding:0 7px;white-space:nowrap;vertical-align:middle}
 .tops{margin:0 0 14px}.tops h3{font-size:14px;margin:10px 0 6px;color:var(--mute)}
 .topg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .topc{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0;background:var(--card,transparent);text-align:left;font:inherit;color:inherit;cursor:pointer}
@@ -820,8 +821,23 @@ $('#shbtn').onclick=()=>{const p=$('#shpanel');p.hidden=!p.hidden;$('#shbtn').se
 const bkey=(m,k)=>k==='rate'?'rate_'+m:m+'_'+k;
 /* 2026-12-01 ランキングリセット：これより前の点数・レート・戦績は読み込み時に無視し、次の書き込みで消す */
 const RESET_AT=Date.parse('2026-12-01T04:45:00Z');
-function cleanRec(d){d={...d};for(const m of ['s','x']){for(const k of ['choice','type','who']){const K=m+'_'+k;if(!((d[K+'_at']||0)>=RESET_AT)){delete d[K];delete d[K+'_at']}}
-  if(!((d['rate_'+m+'_at']||0)>=RESET_AT)){for(const K of ['rate_'+m,'rate_'+m+'_at','games_'+m,'wins_'+m])delete d[K]}}return d}
+/* 対戦レートは2週間ごとのシーズン制。前シーズンの最終レートは prs_<部門>（prs_<部門>_n=シーズン番号, _g=試合数）に移して称号の判定に使う */
+const SEASON_LEN=14*864e5;
+const seasonIdx=t=>Math.floor((t-RESET_AT)/SEASON_LEN);
+const seasonStart=i=>RESET_AT+i*SEASON_LEN;
+const curSeason=()=>Math.max(0,seasonIdx(Date.now()));
+function cleanRec(d){d={...d};const cs=curSeason();for(const m of ['s','x']){for(const k of ['choice','type','who']){const K=m+'_'+k;if(!((d[K+'_at']||0)>=RESET_AT)){delete d[K];delete d[K+'_at']}}
+  const at=d['rate_'+m+'_at']||0;
+  if(!(at>=seasonStart(cs))){const si=seasonIdx(at);
+    if(at>=RESET_AT&&typeof d['rate_'+m]==='number'&&(d['games_'+m]||0)>0&&!((d['prs_'+m+'_n']??-1)>si)){d['prs_'+m]=d['rate_'+m];d['prs_'+m+'_n']=si;d['prs_'+m+'_g']=d['games_'+m]}
+    for(const K of ['rate_'+m,'rate_'+m+'_at','games_'+m,'wins_'+m])delete d[K]}}return d}
+const RTITLES=[['👑','キヴォトス最強の先生'],['🥈','シャーレのエース'],['🥉','戦術対抗戦の常連'],['🎖️','精鋭の先生']];
+let titleMap={};
+function buildTitles(){titleMap={};const prev=curSeason()-1;if(prev<0)return;
+  for(const m of ['s','x']){scores.filter(r=>r['prs_'+m+'_n']===prev&&typeof r['prs_'+m]==='number'&&(r['prs_'+m+'_g']||0)>0).sort((a,b)=>b['prs_'+m]-a['prs_'+m]).slice(0,10)
+    .forEach((r,i)=>{const t=RTITLES[Math.min(i,3)];const cur=titleMap[r.id];if(!cur||cur.rank>i)titleMap[r.id]={rank:i,ic:t[0],name:t[1],m,season:prev+1,place:i+1}})}}
+const rtitle=id=>{const t=id&&titleMap[id];return t?`<small class="rtl" title="シーズン${t.season} ${t.m==='x'?'ネタバレあり':'ネタバレなし'}部門 ${t.place}位">${t.ic}${esc(t.name)}</small>`:''};
+const fmtJ=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 if(store.get('season',0)!==2){store.set('best',{});store.set('season',2)}
 let mode=store.get('mode','s');
 let nick=store.get('nick','');
@@ -861,7 +877,7 @@ async function boot(){
   C.use('user').then(async u=>{user=u;if(u){try{uid=await u.id()}catch(e){}try{canWrite=await u.can('data.write')}catch(e){}}refreshRank();kick()});
   C.use('db').then(d=>{db=d;if(!d){dbState='off';refreshRank();return}kick();
     const to=setTimeout(()=>{if(dbState==='loading'){dbState='slow';refreshRank()}},10000);
-    d.collection('scores').limit(1000).onSnapshot(s=>{clearTimeout(to);dbState='ok';scores=s.docs.map(x=>({id:x.id,...cleanRec(x.data()||{})}));refreshRank()},e=>{clearTimeout(to);dbState='err';refreshRank()});
+    d.collection('scores').limit(1000).onSnapshot(s=>{clearTimeout(to);dbState='ok';scores=s.docs.map(x=>({id:x.id,...cleanRec(x.data()||{})}));buildTitles();refreshRank()},e=>{clearTimeout(to);dbState='err';refreshRank()});
   });
   C.use('room').then(r=>{room=r;roomDone=true;if(r){r.presence({on:1}).catch(()=>{});r.onPeers(()=>{if(view==='lobby')renderLobbyList();updateOnline()})}updateOnline();if(view==='lobby')lobby()});
 }
@@ -871,7 +887,7 @@ function home(){
   clearT();leaveBattle();view='home';
   const sp=mode==='x';
   app.innerHTML=`
-  <p class="notice"><b>お知らせ（12/1）</b>ランキングをリセットしました。新ルール：ランキングに載るのは「ミックス」（毎回 初級3・中級4・上級3 の固定配分）のプレイだけです。対戦レートも1500からやり直しです。</p>
+  <p class="notice"><b>お知らせ（12/1）</b>ランキングをリセットしました。新ルール：ランキングに載るのは「ミックス」（毎回 初級3・中級4・上級3 の固定配分）のプレイだけです。対戦レートも1500からやり直しです。<br><b style="display:inline">追加（12/1夜）</b>オンライン対戦に「答えた順ボーナス」（正解の早い順に1着+150・2着+80・3着+40）を追加。対戦レートは2週間ごとのシーズン制になり、シーズン終了時の上位10人には次のシーズン中、名前の横に称号がつきます（第1シーズンは12/15 13:45まで）。</p>
   ${sp?'<p class="warn"><b>ネタバレあり</b>：メインストーリー（Vol.1〜最終編）の展開や正体に関わる問題が出ます。</p>':''}
   <div class="home">
     <div class="plays">
@@ -922,7 +938,8 @@ function refreshRank(){updateTotal();
   else if(dbState==='slow')msg='ランキングの読み込みに時間がかかっています…';
   else if(dbState==='err')msg='ランキングを読み込めませんでした。';
   else if(canWrite===false)msg='閲覧のみの権限のため、スコアはランキングに登録されません（自己ベストは端末に保存）。';
-  el.innerHTML=(rows.length?`<ol class="rank">${rows.map((r,i)=>`<li class="${r.id===uid?'me':''}"><span class="n">${i+1}</span><span class="nm">${av(r.icon,r.id)}${esc(r.nick||'名無しの先生')}</span><span class="sc">${esc(r[K])}${isR?`<small style="font-weight:700;color:var(--mute)"> ${esc(r[W]||0)}勝${esc(Math.max(0,(r[G]||0)-(r[W]||0)))}敗</small>`:''}</span></li>`).join('')}</ol>`:`<p class="empty">${dbState==='loading'?'読み込み中…':'まだ記録がありません。最初の1位になろう'}</p>`)
+  el.innerHTML=(rows.length?`<ol class="rank">${rows.map((r,i)=>`<li class="${r.id===uid?'me':''}"><span class="n">${i+1}</span><span class="nm">${av(r.icon,r.id)}${esc(r.nick||'名無しの先生')}${rtitle(r.id)}</span><span class="sc">${esc(r[K])}${isR?`<small style="font-weight:700;color:var(--mute)"> ${esc(r[W]||0)}勝${esc(Math.max(0,(r[G]||0)-(r[W]||0)))}敗</small>`:''}</span></li>`).join('')}</ol>`:`<p class="empty">${dbState==='loading'?'読み込み中…':'まだ記録がありません。最初の1位になろう'}</p>`)
+   +(isR?`<p class="note">レートは2週間ごとのシーズン制です。いまはシーズン${curSeason()+1}（${fmtJ(seasonStart(curSeason()+1))}まで）。シーズン終了時の各部門の上位10人には、次のシーズンのあいだ名前の横に称号がつきます（1位👑キヴォトス最強の先生・2位🥈シャーレのエース・3位🥉戦術対抗戦の常連・4〜10位🎖️精鋭の先生）。</p>`:'')
    +(local!=null?`<p class="note">あなたの自己ベスト：<b>${esc(local)}</b> 点</p>`:'')+(msg?`<p class="note">${msg}</p>`:'');
 }
 function myRate(md){const m=scores.find(s=>s.id===uid);const v=m&&m['rate_'+md];return typeof v==='number'&&isFinite(v)?v:1500}
@@ -1190,7 +1207,13 @@ function bItem(g){const id=String(g.ids[g.qi]||''),k=bKind(id),r=rng(g.seed+g.qi
     return {k,p,q:{q:'この生徒は誰？',c:[p.n],d:p.d,cat:'誰でしょう？'},c:shuffle([{t:p.n,ok:true},...shuffle(pool,r).slice(0,3).map(o=>({t:o.n,ok:false}))],r)}}
   const q=BYID[k==='type'?id.slice(2):id];if(!q)return null;
   return {k,q,c:shuffle(q.c.map((t,i)=>({t,ok:i===0})),r)}}
-function ruleText(g){return `ルール：<b>${g.n||10}問</b>（選択式・早押し入力・誰でしょう？をミックス）・難易度 <b>${DL[g.diff||0]}</b>・${g.goal?`<b>${g.goal}点</b>先取で勝利`:'目標点なし（全問終了で決着）'}`}
+/* 正解した人の中で答えた順にボーナス（2人以上の対戦のみ）。各自が自分の分だけ加算する */
+const OBONUS=[150,80,40];
+function orderBonus(g,mine){if(!B||!mine||!mine.ok||mine.bk===g.ep+':'+g.qi)return;mine.bk=g.ep+':'+g.qi;
+  const ps=players();if(ps.length<2)return;const me=uid||'';
+  const before=ps.filter(p=>!p.isMe).map(p=>p.presence.a).filter(a=>a&&a.q===g.qi&&a.ep===g.ep&&a.ok&&typeof a.el==='number').filter(a=>a.el<mine.el||(a.el===mine.el&&String(a.u||'')<me)).length;
+  const b=OBONUS[before]||0;if(!b)return;mine.bonus=b;mine.rank=before+1;B.score+=b;B.named.presence({score:B.score}).catch(()=>{})}
+function ruleText(g){return `ルール：<b>${g.n||10}問</b>（選択式・早押し入力・誰でしょう？をミックス・正解の早い順に1着+150／2着+80／3着+40のボーナス）・難易度 <b>${DL[g.diff||0]}</b>・${g.goal?`<b>${g.goal}点</b>先取で勝利`:'目標点なし（全問終了で決着）'}`}
 function cfgUI(){const c=B.cfg;const seg=(k,vals,lab)=>`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-weight:800;min-width:5em">${lab}</span><div class="seg">${vals.map(([v,l])=>`<button data-cf="${k}" data-v="${v}" aria-pressed="${c[k]===v}">${l}</button>`).join('')}</div></div>`;
   return `<div class="cfg">${seg('n',[[5,'5問'],[10,'10問'],[15,'15問'],[20,'20問']],'問題数')}${seg('goal',[[0,'なし'],[1000,'1000点'],[2000,'2000点'],[3000,'3000点']],'目標点数')}${seg('diff',[[0,'ミックス'],[1,'初級'],[2,'中級'],[3,'上級']],'難易度')}</div><p class="note">目標点数に誰かが届いたら、その問題で対戦終了です。</p>`}
 function battleRender(){
@@ -1199,7 +1222,7 @@ function battleRender(){
   if(B.host)room.presence({host:{code:B.code,mode:B.g.mode,nick,n:ps.length,open:true}}).catch(()=>{});
   if(g&&g.ep!==B.lastEp&&g.ph!=='wait'){B.lastEp=g.ep;B.rateMsg='';B.score=0;B.myA=null;B.named.presence({score:0,a:null}).catch(()=>{})}
   const key=g?g.ep+':'+g.qi+':'+g.ph:'none';
-  const side=`<section class="panel"><h2>参加者 ${ps.length}人</h2><ul class="players">${ps.map(p=>{const a=p.presence.a;const ans=g&&a&&a.q===g.qi&&a.ep===g.ep;const st=!g||g.ph==='wait'||g.ph==='end'?'':(g.ph==='rev'?(ans?(a.ok?'<span class="st y">正解</span>':'<span class="st x">不正解</span>'):'<span class="st x">無回答</span>'):(ans?'<span class="st y">回答済み</span>':'<span class="st">考え中…</span>'));return `<li><span class="nm">${av(p.presence.icon,p.presence.uid)}${esc(p.presence.nick)}${p.presence.host?'（ホスト）':''}${p.isMe?'（あなた）':''}</span>${st||'<span></span>'}<b>${esc(Number(p.presence.score)||0)}<small style="font-weight:600;color:var(--mute)"> R${esc(rateOf(p,(g&&g.mode)==='x'?'x':'s'))}</small></b></li>`}).join('')}</ul>
+  const side=`<section class="panel"><h2>参加者 ${ps.length}人</h2><ul class="players">${ps.map(p=>{const a=p.presence.a;const ans=g&&a&&a.q===g.qi&&a.ep===g.ep;const st=!g||g.ph==='wait'||g.ph==='end'?'':(g.ph==='rev'?(ans?(a.ok?'<span class="st y">正解</span>':'<span class="st x">不正解</span>'):'<span class="st x">無回答</span>'):(ans?'<span class="st y">回答済み</span>':'<span class="st">考え中…</span>'));return `<li><span class="nm">${av(p.presence.icon,p.presence.uid)}${esc(p.presence.nick)}${rtitle(p.presence.uid)}${p.presence.host?'（ホスト）':''}${p.isMe?'（あなた）':''}</span>${st||'<span></span>'}<b>${esc(Number(p.presence.score)||0)}<small style="font-weight:600;color:var(--mute)"> R${esc(rateOf(p,(g&&g.mode)==='x'?'x':'s'))}</small></b></li>`}).join('')}</ul>
    <p class="note">ルームコード</p><div class="code">${esc(B.code)}</div><div class="row"><button class="btn" id="lv">退出する</button></div></section>`;
   if(key===B.seen&&g&&g.ph==='q'){const s=app.querySelector('.bside');if(s){s.innerHTML=side;$('#lv').onclick=lobby}return}
   B.seen=key;
@@ -1227,13 +1250,13 @@ function battleQ(g){
   const qt=$('#qt');const drawText=el=>{if(qt&&k==='type')qt.textContent=q.q.slice(0,Math.max(1,Math.floor(el/0.11)))};
   const lock=()=>{const ai=$('#ai');if(ai){ai.disabled=true;const bt=$('#af button');if(bt)bt.disabled=true}};
   const mark=()=>app.querySelectorAll('.ch').forEach((b,j)=>{b.disabled=true;if(g.ph==='rev'&&c[j].ok)b.classList.add('ok');if(mine&&j===mine.i&&!(g.ph==='rev'&&c[j].ok))b.classList.add(g.ph==='rev'?'ng':'');if(mine&&j===mine.i)b.style.borderColor='var(--blue)'});
-  if(g.ph==='rev'){mark();lock();setRing(0,0);if(qt&&k==='type')qt.textContent=q.q;if(k==='who')drawHints(H);
-    $('#fb').innerHTML=`<div class="fb ${mine&&mine.ok?'ok':'ng'} pop"><span class="pts">+${mine?mine.pts:0}</span>${mine?(mine.ok?'正解！':'不正解'):'時間切れ'}　答え：${esc(q.c[0])}</div>`;return}
+  if(g.ph==='rev'){orderBonus(g,mine);mark();lock();setRing(0,0);if(qt&&k==='type')qt.textContent=q.q;if(k==='who')drawHints(H);
+    $('#fb').innerHTML=`<div class="fb ${mine&&mine.ok?'ok':'ng'} pop"><span class="pts">+${mine?mine.pts+(mine.bonus||0):0}</span>${mine?(mine.ok?'正解！'+(mine.bonus?`（${mine.rank}着ボーナス +${mine.bonus}）`:''):'不正解'):'時間切れ'}　答え：${esc(q.c[0])}</div>`;return}
   const waitMsg='<div class="fb">回答しました。ほかの先生を待っています…</div>';
   if(mine){mark();lock();$('#fb').innerHTML=waitMsg}
   const t0=B.qT0&&B.qKey===g.ep+':'+g.qi?B.qT0:performance.now();B.qT0=t0;B.qKey=g.ep+':'+g.qi;
   const done=()=>B&&B.myA&&B.myA.q===g.qi&&B.myA.ep===g.ep;
-  const submit=(ok,pts,i)=>{if(!B||done())return;B.score+=pts;B.myA={q:g.qi,ep:g.ep,i,ok,pts};B.named.presence({score:B.score,a:{q:g.qi,ep:g.ep,ok}}).catch(()=>{});
+  const submit=(ok,pts,i)=>{if(!B||done())return;const el=Math.round((performance.now()-t0))/1000;B.score+=pts;B.myA={q:g.qi,ep:g.ep,i,ok,pts,el};B.named.presence({score:B.score,a:{q:g.qi,ep:g.ep,ok,el,u:uid||''}}).catch(()=>{});
     app.querySelectorAll('.ch').forEach((b,j)=>{b.disabled=true;if(j===i)b.style.borderColor='var(--blue)'});lock();$('#fb').innerHTML=waitMsg};
   const tick=()=>{const el=(performance.now()-t0)/1000;setRing(1-el/LIM,LIM-el);drawText(el);if(k==='who')drawHints(hintsAt(el));if(el>=LIM&&!done())submit(false,0,-1)};
   tick();timers.push(setInterval(tick,100));
