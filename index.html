@@ -148,7 +148,7 @@ ol.rank li.me{background:var(--blue2);border-radius:10px;padding-inline:6px}
 .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
 .result{text-align:center;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(24px,5vw,48px)}
 .result .big{font-size:clamp(56px,12vw,96px);font-weight:900;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums}
-.result .row{justify-content:center}
+.result .row{justify-content:center}.result .ttl{margin:14px 0 4px;font-size:clamp(22px,5vw,32px);font-weight:900;color:var(--ink)}.result .ttl span{display:inline-block;font-size:14px;color:#fff;background:var(--pink);border-radius:999px;padding:2px 12px;margin-right:6px;vertical-align:middle}.result .ttl small{display:block;font-size:15px;color:var(--mute);font-weight:700;margin-top:4px}
 .review{margin-top:20px;text-align:left;display:grid;gap:6px}
 .review div{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:8px;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
 .review .y{color:var(--ok);font-weight:900}.review .x{color:var(--ng);font-weight:900}
@@ -776,17 +776,51 @@ function feedback(ok,pts,correct,timeout){
   $('#nx').onclick=go;$('#nx').focus();
   timers.push(setTimeout(()=>{document.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}},250));
 }
+/* 称号：ネタバレを含まない、ゲーム内の有名ネタだけで作ったオリジナルの言い回し */
+const TITLES=[[1.01,'キヴォトスの「全知」','全問正解！ヒマリも認める知識量'],[0.85,'C&Cにスカウトされる先生','ミレニアムでも噂の実力'],[0.7,'シャーレの頼れる先生','生徒たちが安心して相談できるレベル'],[0.55,'柴関ラーメンの常連先生','いい線いってます。次は大盛りで'],[0.4,'ユウカに経費を詰められる先生','まだまだ伸びしろあり'],[0.2,'ペロロ様に夢中な先生','問題よりペロロ様が気になった？'],[0.001,'ロッカーに隠れていた先生','ユズと一緒に出てきて再挑戦！'],[0,'テイルズ・サガ・クロニクル級','伝説級の結果。ある意味レア']];
+function titleFor(score,max,allOk){if(allOk)return TITLES[0];const r=max?score/max:0;return TITLES.slice(1).find(t=>r>=t[0])}
+function topPct(board,score){if(dbState!=='ok'||!scores.length)return null;const v=scores.map(x=>x[board]).filter(x=>typeof x==='number');if(!v.includes(score))v.push(score);if(v.length<2)return null;
+  const higher=v.filter(x=>x>score).length;const p=Math.max(1,Math.ceil((higher+1)/v.length*100));return p<=50?p:null}
+async function resultImage(o){
+  try{await document.fonts.ready}catch(e){}
+  const W=1200,H=630,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+  const F=(w,sz)=>`${w} ${sz}px "M PLUS 1p","Hiragino Sans","Noto Sans JP",sans-serif`;
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#4fb0ff');g.addColorStop(1,'#1268d8');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.globalAlpha=.18;x.strokeStyle='#fff';x.lineWidth=28;x.beginPath();x.arc(1040,150,210,0,7);x.stroke();x.lineWidth=12;x.setLineDash([40,30]);x.strokeStyle='#ff7fb0';x.beginPath();x.arc(1040,150,140,0,7);x.stroke();x.setLineDash([]);x.globalAlpha=1;
+  x.fillStyle='#fff';x.beginPath();x.roundRect(60,60,W-120,H-120,36);x.fill();
+  x.fillStyle='#1288f5';x.font=F(900,40);x.fillText('キヴォトス検定',110,140);
+  x.fillStyle='#566b8a';x.font=F(700,26);x.fillText(o.sub,110,185);
+  x.fillStyle='#ff4f8b';x.font=F(900,34);x.fillText('称号',110,260);
+  x.fillStyle='#0f2140';let fs=64;do{x.font=F(900,fs);fs-=4}while(x.measureText(o.title).width>W-240&&fs>30);x.fillText(o.title,110,335);
+  x.fillStyle='#1288f5';x.font=F(900,120);x.fillText(String(o.score),110,480);const sw=x.measureText(String(o.score)).width;
+  x.font=F(900,40);x.fillText('点',120+sw,480);
+  x.fillStyle='#0f2140';x.font=F(800,34);x.textAlign='right';x.fillText(`${o.cnt} / ${o.n} 問正解`,W-110,430);if(o.pct)x.fillText(`ランキング上位 ${o.pct}%`,W-110,480);
+  x.textAlign='left';x.fillStyle='#566b8a';x.font=F(700,22);x.fillText('aster-kivotos.github.io/kivotos-quiz  ・ 非公式ファンクイズ',110,535);
+  return await new Promise(r=>cv.toBlob(r,'image/png'))}
 async function finish(){
   clearT();document.onkeydown=null;view='result';
-  const board=run.mode+'_'+run.fmt,cnt=run.log.filter(l=>l.ok).length;
-  app.innerHTML=`<div class="result pop"><p style="margin:0;font-weight:800;color:var(--mute)">${run.mode==='x'?'ネタバレあり':'ネタバレなし'}・${FMTL[run.fmt]}・${DL[run.diff]}</p>
-  <div class="big">${run.score}</div><p style="font-size:18px;font-weight:800;margin:6px 0 0">${cnt} / ${run.log.length} 問正解</p><p class="note" id="sv">記録を保存中…</p>
+  const board=run.mode+'_'+run.fmt,cnt=run.log.filter(l=>l.ok).length,n=run.log.length;
+  const max=run.log.reduce((a,l)=>a+Math.round(BASE[l.q.d||2]*1.5),0);const T=titleFor(run.score,max,n>0&&cnt===n);
+  const sub=`${run.mode==='x'?'ネタバレあり':'ネタバレなし'}・${FMTL[run.fmt]}・${DL[run.diff]}`;
+  app.innerHTML=`<div class="result pop"><p style="margin:0;font-weight:800;color:var(--mute)">${sub}</p>
+  <p class="ttl"><span>称号</span>${esc(T[1])}<small>${esc(T[2])}</small></p>
+  <div class="big">${run.score}</div><p style="font-size:18px;font-weight:800;margin:6px 0 0">${cnt} / ${n} 問正解<span id="pct"></span></p><p class="note" id="sv">記録を保存中…</p>
   <div class="row"><button class="btn pri" id="again">もう一度</button><button class="btn" id="hm">ランキングを見る</button></div>
-  <div style="max-width:560px;margin:18px auto 0;text-align:left"><p style="font-weight:800;margin:0 0 8px">結果をシェア</p>${shareUI(`キヴォトス検定（${run.mode==='x'?'ネタバレあり':'ネタバレなし'}・${FMTL[run.fmt]}・${DL[run.diff]}）で${run.score}点！ ${cnt}/${run.log.length}問正解 #ブルアカ #キヴォトス検定`)}</div>
+  <div style="max-width:560px;margin:18px auto 0;text-align:left"><p style="font-weight:800;margin:0 0 8px">結果をシェア</p><div id="shr"></div>
+  <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="imgsh">結果画像をシェア</button><button class="btn" id="imgdl">画像を保存</button></div><img id="imgpv" alt="結果画像" style="display:none;width:100%;margin-top:10px;border-radius:14px;border:1px solid var(--line)"><p class="note" id="imgmsg" style="margin:6px 0 0"></p></div>
   <div class="review">${run.log.map(l=>`<div><span class="${l.ok?'y':'x'}">${l.ok?'○':'×'}</span><span>${esc(l.q.q)}　<b>${esc(l.q.c[0])}</b>　<small style="color:var(--mute)">${DL[l.q.d]}</small></span></div>`).join('')}</div></div>`;
-  wireShare(app);const f=run.fmt;$('#again').onclick=()=>start(f);$('#hm').onclick=()=>{tab=f;home()};
+  const f=run.fmt;$('#again').onclick=()=>start(f);$('#hm').onclick=()=>{tab=f;home()};
+  let pct=null;
+  const text=()=>`キヴォトス検定で${run.score}点！称号【${T[1]}】${pct?`（ランキング上位${pct}%）`:''} ${cnt}/${n}問正解・${sub} #ブルアカ #キヴォトス検定`;
+  const drawShare=()=>{$('#shr').innerHTML=shareUI(text());wireShare(app)};drawShare();
+  let blob=null;const getImg=async()=>{if(!blob){blob=await resultImage({title:T[1],score:run.score,cnt,n,pct,sub});const pv=$('#imgpv');if(pv&&blob){pv.src=URL.createObjectURL(blob);pv.style.display='block'}}return blob};
+  $('#imgdl').onclick=async()=>{const b=await getImg();if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kivotos-kentei-result.png';document.body.appendChild(a);a.click();a.remove();$('#imgmsg').textContent='画像を保存しました。Xの投稿に添付して使えます。'};
+  $('#imgsh').onclick=async()=>{const b=await getImg();if(!b)return;const file=new File([b],'kivotos-kentei-result.png',{type:'image/png'});const m=$('#imgmsg');
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text()+' '+SHARE_URL})}catch(e){}}
+    else m.textContent='この端末では画像つきのシェアができないので、下のプレビューを保存（長押し）して投稿に添付してください。'};
   const r=await saveScore(board,run.score);const sv=$('#sv');
   if(sv)sv.textContent={saved:'ランキングに登録しました！',kept:'ランキングの自己ベストは更新されませんでした。',local:'自己ベストをこの端末に保存しました。',fail:'ランキングへの保存に失敗しました（自己ベストは端末に保存済み）。'}[r];
+  pct=topPct(board,run.score);if(pct){const pe=$('#pct');if(pe)pe.textContent=`・ランキング上位 ${pct}%`;blob=null;const pv=$('#imgpv');if(pv)pv.style.display='none';drawShare()}
 }
 
 /* ===== battle ===== */
