@@ -600,7 +600,11 @@ const clearT=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t)});timers=[
 /* RNG + shuffle */
 function rng(seed){let s=(seed%2147483646)+1;return()=>(s=s*16807%2147483647)/2147483647}
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pick(m,fmt,n,r,d,sm){let pool=Q.filter(q=>q.mode===m&&(fmt!=='type'||q.ans)&&(!d||q.d===d));return freshFirst(shuffle(pool,r),q=>q.id,sm||seenMap()).slice(0,n)}
+function pick(m,fmt,n,r,d,sm){let pool=Q.filter(q=>q.mode===m&&(fmt!=='type'||q.ans)&&(!d||q.d===d));if(!d)return pickMix(pool,q=>q.id,n,r,sm||seenMap());return freshFirst(shuffle(pool,r),q=>q.id,sm||seenMap()).slice(0,n)}
+/* ミックスは毎回同じ難易度構成（10問なら初級3・中級4・上級3）にして、運で満点が変わらないようにする */
+function diffPlan(n,r){const a=Math.round(n*.3),c=Math.round(n*.3);return shuffle([...Array(a).fill(1),...Array(Math.max(0,n-a-c)).fill(2),...Array(c).fill(3)],r)}
+function pickMix(pool,key,n,r,sm){const used=new Set(),out=[],srt=freshFirst(shuffle(pool,r),key,sm);
+  for(const d of diffPlan(n,r)){const x=srt.find(y=>(y.d||2)===d&&!used.has(key(y)))||srt.find(y=>!used.has(key(y)));if(x){used.add(key(x));out.push(x)}}return out}
 function norm(s){return String(s).normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・･.\-_「」『』、。,!?！？~〜*＊()（）]/g,'')}
 function judge(q,input){const v=norm(input);if(!v)return false;return q.ans.some(a=>norm(a)===v)}
 
@@ -630,7 +634,7 @@ function home(){
   <div class="home">
     <div class="plays">
       <div class="nick"><label for="nick">ニックネーム</label><input id="nick" maxlength="16" placeholder="例：アビドスの先生" value="${esc(nick)}"><div style="flex-basis:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-weight:800">アイコン</span><div class="icons" id="isel">${myImg?`<button data-ic="img" aria-pressed="${icon==='img'}" aria-label="自分の画像"><img src="${esc(myImg)}" alt=""></button>`:''}${ICONS.map(x=>`<button data-ic="${x}" aria-pressed="${x===icon}" aria-label="アイコン ${x}">${x}</button>`).join('')}<label class="upl">＋ 画像を使う<input type="file" id="ifile" accept="image/png,image/jpeg,image/webp,image/gif"></label></div><span class="note" id="imsg" style="margin:0;flex-basis:100%"></span></div></div>
-      <div class="nick"><span style="font-weight:800">難易度</span><div class="seg" id="dsel" role="group" aria-label="難易度">${[0,1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${d===diff}">${DL[d]}</button>`).join('')}</div><span class="note" style="margin:0">正解の得点：<b class="d1">初級 100点</b>・<b class="d2">中級 200点</b>・<b class="d3">上級 300点</b>＋早さボーナス（最大1.5倍）</span></div>
+      <div class="nick"><span style="font-weight:800">難易度</span><div class="seg" id="dsel" role="group" aria-label="難易度">${[0,1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${d===diff}">${DL[d]}</button>`).join('')}</div><span class="note" style="margin:0">正解の得点：<b class="d1">初級 100点</b>・<b class="d2">中級 200点</b>・<b class="d3">上級 300点</b>＋早さボーナス（最大1.5倍）。ランキングに載るのは「ミックス」（毎回 初級3・中級4・上級3 の割合で出題）のプレイだけです</span></div>
       <button class="play" data-go="choice"><span class="ic">４</span><span><b>選択式クイズ</b><span>4択から選ぶ。${N}問・各${TCH}秒。早く答えるほど高得点</span></span><span class="go">›</span></button>
       <button class="play pk" data-go="type"><span class="ic">!</span><span><b>早押し入力クイズ</b><span>問題文が流れる途中で押して、答えを入力。早く押すほど高得点</span></span><span class="go">›</span></button>
       <button class="play pk" data-go="who"><span class="ic">?</span><span><b>誰でしょう？クイズ</b><span>所属・趣味・武器などのヒントから生徒を当てる。少ないヒントで当てるほど高得点</span></span><span class="go">›</span></button>
@@ -696,8 +700,9 @@ async function syncProfile(show){
     await ref.set(nx);if(show&&im())im().textContent='アイコン画像を設定しました。対戦相手とランキングにも表示されます。';
   }catch(e){if(show&&im())im().textContent='画像の保存に失敗しました（この端末では使えます）'}
 }
-async function saveScore(board,score){
-  const best=store.get('best',{});if(!(best[board]>=score)){best[board]=score;store.set('best',best)}
+async function saveScore(board,score,dif){
+  const bk=dif?board+'_d'+dif:board;const best=store.get('best',{});if(!(best[bk]>=score)){best[bk]=score;store.set('best',best)}
+  if(dif)return 'practice';
   if(!db||!uid||canWrite===false)return 'local';
   try{
     const ref=db.doc('scores/'+uid);const snap=await ref.get();const cur=snap.exists?snap.data():{};
@@ -710,7 +715,7 @@ async function saveScore(board,score){
 function start(fmt){
   clearT();view='play';
   const r=rng(Date.now());
-  if(fmt==='who'){const pool=PROF.filter(p=>p.m===mode||(mode==='x'&&p.m==='s'));const sel=freshFirst(shuffle(pool.filter(p=>!diff||p.d===diff),r),p=>'w:'+p.n,seenMap()).slice(0,N);
+  if(fmt==='who'){const pool=PROF.filter(p=>p.m===mode||(mode==='x'&&p.m==='s'));const fp=pool.filter(p=>!diff||p.d===diff),sel=diff?freshFirst(shuffle(fp,r),p=>'w:'+p.n,seenMap()).slice(0,N):pickMix(fp,p=>'w:'+p.n,N,r,seenMap());
     run={fmt,mode,diff,qs:sel.map(p=>{const others=shuffle(pool.filter(o=>o.n!==p.n),r).slice(0,3).map(o=>({t:o.n,ok:false}));return {p,q:{q:'誰でしょう？ '+p.h[0],c:[p.n],d:p.d,cat:'誰でしょう'},c:shuffle([{t:p.n,ok:true},...others],r)}}),i:0,score:0,log:[]};
     if(!run.qs.length){home();return}next();return}
   run={fmt,mode,diff,qs:pick(mode,fmt,N,r,diff).map(q=>({q,c:shuffle(q.c.map((t,i)=>({t,ok:i===0})),r)})),i:0,score:0,log:[]};
@@ -818,9 +823,9 @@ async function finish(){
   $('#imgsh').onclick=async()=>{const b=await getImg();if(!b)return;const file=new File([b],'kivotos-kentei-result.png',{type:'image/png'});const m=$('#imgmsg');
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text()+' '+SHARE_URL})}catch(e){}}
     else m.textContent='この端末では画像つきのシェアができないので、下のプレビューを保存（長押し）して投稿に添付してください。'};
-  const r=await saveScore(board,run.score);const sv=$('#sv');
-  if(sv)sv.textContent={saved:'ランキングに登録しました！',kept:'ランキングの自己ベストは更新されませんでした。',local:'自己ベストをこの端末に保存しました。',fail:'ランキングへの保存に失敗しました（自己ベストは端末に保存済み）。'}[r];
-  pct=topPct(board,run.score);if(pct){const pe=$('#pct');if(pe)pe.textContent=`・ランキング上位 ${pct}%`;blob=null;const pv=$('#imgpv');if(pv)pv.style.display='none';drawShare()}
+  const r=await saveScore(board,run.score,run.diff);const sv=$('#sv');
+  if(sv)sv.textContent={saved:'ランキングに登録しました！',kept:'ランキングの自己ベストは更新されませんでした。',local:'自己ベストをこの端末に保存しました。',fail:'ランキングへの保存に失敗しました（自己ベストは端末に保存済み）。',practice:'難易度を選んだプレイはランキング対象外です（ランキングは「ミックス」のみ）。自己ベストはこの端末に保存しました。'}[r];
+  pct=run.diff?null:topPct(board,run.score);if(pct){const pe=$('#pct');if(pe)pe.textContent=`・ランキング上位 ${pct}%`;blob=null;const pv=$('#imgpv');if(pv)pv.style.display='none';drawShare()}
 }
 
 /* ===== battle ===== */
@@ -899,12 +904,14 @@ function bLim(id){return BLIM[bKind(id)]}
 function whoPool(m){return PROF.filter(p=>p.m===m||(m==='x'&&p.m==='s'))}
 function mergedSeen(){const sm={};players().forEach(p=>{const a=p.presence&&p.presence.sn;if(Array.isArray(a))a.forEach(x=>{if(Array.isArray(x)&&typeof x[0]==='string'){const t=Number(x[1])||0;if(!(sm[x[0]]>=t))sm[x[0]]=t}})});return sm}
 function mixIds(m,n,r,d,sm){sm=sm||{};
-  const ch=pick(m,'choice',999,r,d,sm),ty=freshFirst(shuffle(ch.filter(q=>q.ans),r),q=>q.id,sm),wh=freshFirst(shuffle(whoPool(m).filter(p=>!d||p.d===d),r),p=>'w:'+p.n,sm);
-  const used=new Set(),out=[];
-  for(let i=0;i<n;i++){const x=r();let id=null;
-    if(x<0.2&&wh.length)id='w:'+wh.shift().n;
-    else if(x<0.5){while(ty.length&&used.has(ty[0].id))ty.shift();if(ty.length){const q=ty.shift();used.add(q.id);id='t:'+q.id}}
-    if(!id){while(ch.length&&used.has(ch[0].id))ch.shift();if(ch.length){const q=ch.shift();used.add(q.id);id=q.id}else if(wh.length)id='w:'+wh.shift().n}
+  const all=freshFirst(shuffle(Q.filter(q=>q.mode===m&&(!d||q.d===d)),r),q=>q.id,sm),typ=all.filter(q=>q.ans);
+  const wh=freshFirst(shuffle(whoPool(m).filter(p=>!d||p.d===d),r),p=>'w:'+p.n,sm);
+  const plan=d?Array(n).fill(d):diffPlan(n,r),used=new Set(),out=[];
+  const take=(arr,dd,f)=>{const x=arr.find(y=>(dd===0||(y.d||2)===dd)&&!used.has(f(y)));if(x)used.add(f(x));return x};
+  for(const dd of plan){const x=r();let id=null;
+    if(x<0.2){const p=take(wh,dd,p=>'w:'+p.n);if(p)id='w:'+p.n}
+    if(!id&&x<0.5){const q=take(typ,dd,q=>q.id);if(q)id='t:'+q.id}
+    if(!id){const q=take(all,dd,q=>q.id)||take(all,0,q=>q.id);if(q)id=q.id}
     if(id)out.push(id)}
   return out}
 function bItem(g){const id=String(g.ids[g.qi]||''),k=bKind(id),r=rng(g.seed+g.qi*7919);
