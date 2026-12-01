@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aster-kivotos.github.io/kivotos-quiz/sitemap.xml

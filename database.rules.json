@@ -1,0 +1,17 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        "peers": {
+          "$peer": {
+            ".write": "auth != null && (!data.exists() || data.child('by').val() === auth.uid)",
+            ".validate": "newData.child('by').val() === auth.uid && newData.child('p').exists()"
+          }
+        }
+      }
+    }
+  }
+}

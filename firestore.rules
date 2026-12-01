@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ランキング: 誰でも読める / 自分のドキュメントだけ書ける
+    match /scores/{uid} {
+      allow read: if true;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.get('nick', '') is string
+        && request.resource.data.get('nick', '').size() <= 16
+        && request.resource.data.get('img', '') is string
+        && request.resource.data.get('img', '').size() < 80000
+        && request.resource.data.get('s_choice', 0) is number && request.resource.data.get('s_choice', 0) <= 10000
+        && request.resource.data.get('x_choice', 0) is number && request.resource.data.get('x_choice', 0) <= 10000
+        && request.resource.data.get('s_type', 0) is number && request.resource.data.get('s_type', 0) <= 10000
+        && request.resource.data.get('x_type', 0) is number && request.resource.data.get('x_type', 0) <= 10000
+        && request.resource.data.get('s_who', 0) is number && request.resource.data.get('s_who', 0) <= 10000
+        && request.resource.data.get('x_who', 0) is number && request.resource.data.get('x_who', 0) <= 10000
+        && request.resource.data.get('rate_s', 1500) is number && request.resource.data.get('rate_s', 1500) <= 4000
+        && request.resource.data.get('rate_x', 1500) is number && request.resource.data.get('rate_x', 1500) <= 4000;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
