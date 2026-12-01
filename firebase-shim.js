@@ -10,9 +10,22 @@
     auth.signInAnonymously().catch(function(e){console.error('匿名ログインに失敗',e);if(!done){done=true;res(null)}});
   });
   function snapDoc(s){return {id:s.id,exists:s.exists,data:function(){return s.data()}}}
-  function docRef(path){var r=fs.doc(path);return {
-    get:function(){return ready.then(function(){return r.get()}).then(snapDoc)},
-    set:function(d){return ready.then(function(){return r.set(d)})},
+  /* 1件の読み書きは REST で行う（アプリ内ブラウザなどで SDK の常時接続が切れても書き込みが止まらないように） */
+  var REST='https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/';
+  function enc(v){if(v===null||v===undefined)return {nullValue:null};if(typeof v==='boolean')return {booleanValue:v};
+    if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return {stringValue:v};
+    if(Array.isArray(v))return {arrayValue:{values:v.map(enc)}};var f={};for(var k in v)if(v[k]!==undefined)f[k]=enc(v[k]);return {mapValue:{fields:f}}}
+  function dec(x){if(!x)return null;if('stringValue' in x)return x.stringValue;if('integerValue' in x)return Number(x.integerValue);if('doubleValue' in x)return x.doubleValue;
+    if('booleanValue' in x)return x.booleanValue;if('arrayValue' in x)return (x.arrayValue.values||[]).map(dec);
+    if('mapValue' in x){var o={},f=x.mapValue.fields||{};for(var k in f)o[k]=dec(f[k]);return o}if('timestampValue' in x)return x.timestampValue;return null}
+  function rest(method,path,body){return ready.then(function(u){if(!u)throw Error('noauth');return u.getIdToken()}).then(function(t){
+    return fetch(REST+path,{method:method,cache:'no-store',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})}).then(function(r){
+    if(r.status===404&&method==='GET')return null;if(!r.ok)return r.text().then(function(t){var e=Error('REST '+r.status+' '+t.slice(0,200));e.http=r.status;throw e});return r.json()})}
+  function viaRest(p,fallback){return p.catch(function(e){if(e&&e.http)throw e;console.warn('REST失敗、SDKで再試行',e);return fallback()})}
+  function docRef(path){var r=fs.doc(path),id=path.split('/').pop();return {
+    get:function(){return viaRest(rest('GET',path).then(function(j){var d=j?dec({mapValue:{fields:j.fields||{}}}):undefined;return {id:id,exists:!!j,data:function(){return d}}}),
+      function(){return ready.then(function(){return r.get()}).then(snapDoc)})},
+    set:function(d){return viaRest(rest('PATCH',path,{fields:enc(d).mapValue.fields}).then(function(){}),function(){return ready.then(function(){return r.set(d)})})},
     update:function(d){return ready.then(function(){return r.update(d)})},
     delete:function(){return ready.then(function(){return r.delete()})},
     onSnapshot:function(n,e){return r.onSnapshot(function(s){n(snapDoc(s))},e)}}}
