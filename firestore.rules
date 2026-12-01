@@ -16,6 +16,8 @@ service cloud.firestore {
         && request.resource.data.get('x_type', 0) is number && request.resource.data.get('x_type', 0) <= 10000
         && request.resource.data.get('s_who', 0) is number && request.resource.data.get('s_who', 0) <= 10000
         && request.resource.data.get('x_who', 0) is number && request.resource.data.get('x_who', 0) <= 10000
+        && request.resource.data.get('s_serif', 0) is number && request.resource.data.get('s_serif', 0) <= 10000
+        && request.resource.data.get('x_serif', 0) is number && request.resource.data.get('x_serif', 0) <= 10000
         && request.resource.data.get('rate_s', 1500) is number && request.resource.data.get('rate_s', 1500) <= 4000
         && request.resource.data.get('rate_x', 1500) is number && request.resource.data.get('rate_x', 1500) <= 4000;
     }
