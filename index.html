@@ -28,7 +28,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="キヴォトス検定">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>html,body{margin:0}[hidden]{display:none!important}.online{margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.online .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 4px rgba(46,204,113,.2)}img{max-width:100%}</style>
 </head>
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -618,7 +618,7 @@ async function boot(){
     const to=setTimeout(()=>{if(dbState==='loading'){dbState='slow';refreshRank()}},10000);
     d.collection('scores').limit(1000).onSnapshot(s=>{clearTimeout(to);dbState='ok';scores=s.docs.map(x=>({id:x.id,...x.data()}));refreshRank()},e=>{clearTimeout(to);dbState='err';refreshRank()});
   });
-  C.use('room').then(r=>{room=r;roomDone=true;if(r){r.onPeers(()=>{if(view==='lobby')renderLobbyList()})}if(view==='lobby')lobby()});
+  C.use('room').then(r=>{room=r;roomDone=true;if(r){r.presence({on:1}).catch(()=>{});r.onPeers(()=>{if(view==='lobby')renderLobbyList();updateOnline()})}updateOnline();if(view==='lobby')lobby()});
 }
 
 /* ===== home ===== */
@@ -635,6 +635,7 @@ function home(){
       <button class="play pk" data-go="type"><span class="ic">!</span><span><b>早押し入力クイズ</b><span>問題文が流れる途中で押して、答えを入力。早く押すほど高得点</span></span><span class="go">›</span></button>
       <button class="play pk" data-go="who"><span class="ic">?</span><span><b>誰でしょう？クイズ</b><span>所属・趣味・武器などのヒントから生徒を当てる。少ないヒントで当てるほど高得点</span></span><span class="go">›</span></button>
       <button class="play" data-go="battle"><span class="ic">VS</span><span><b>オンライン対戦</b><span>マッチングで自動対戦、またはルームで友だちと。勝つとレートが上がる</span></span><span class="go">›</span></button>
+      <p class="online" id="online" ${room?'':'hidden'}></p>
       <p class="note">収録問題：ネタバレなし ${Q.filter(q=>q.mode==='s').length}問／ネタバレあり ${Q.filter(q=>q.mode==='x').length}問</p>
     </div>
     <section class="panel"><h2>ランキング<small style="font-size:14px;color:var(--mute);font-weight:700">（${mode==='x'?'ネタバレあり':'ネタバレなし'}部門）</small></h2><div class="tabs" id="tabs"></div><div id="rank"></div></section>
@@ -651,7 +652,7 @@ function home(){
     img.onerror=()=>{im.textContent='画像を読み込めませんでした';URL.revokeObjectURL(url)};img.src=url};
   $('#nick').oninput=e=>{nick=e.target.value.trim();store.set('nick',nick)};
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(!nick){nick='先生'+Math.floor(Math.random()*900+100);store.set('nick',nick)}g==='battle'?lobby():start(g)});
-  refreshRank();
+  refreshRank();updateOnline();
 }
 function refreshRank(){
   const t=$('#tabs'),el=$('#rank');if(!t||!el)return;
@@ -804,13 +805,16 @@ function lobby(){
     <p class="note">マッチング：同じ出題範囲（${mode==='x'?'ネタバレあり':'ネタバレなし'}）で待っている人と自動で対戦します。10問・選択式／早押し入力／誰でしょう？のミックス・目標点なし。</p>
     <form class="join" id="jf"><input id="jc" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="ルームコード"><button class="btn pri">コードで参加</button></form>`
     :`<p>${C&&!roomDone?'接続中…':(C?'オンライン対戦は準備中です。ソロプレイとランキングは遊べます。':'オンライン対戦とランキングは準備中です。ソロプレイの自己ベストはこの端末に保存されます。')}</p>`}
-  </section><section class="panel"><h2>募集中のルーム</h2><div class="roomlist" id="rl"></div></section></div>`;
+  </section><section class="panel"><p class="online" id="online" ${room?'':'hidden'}></p><h2>募集中のルーム</h2><div class="roomlist" id="rl"></div></section></div>`;
   $('#back').onclick=home;
   if(room){$('#mm').onclick=matchmake;$('#mk').onclick=()=>enterRoom(String(Math.floor(1000+Math.random()*9000)),true);
     $('#jf').onsubmit=e=>{e.preventDefault();const c=$('#jc').value.replace(/\D/g,'');if(c.length===4)enterRoom(c,false)}}
   renderLobbyList();
 }
-function renderLobbyList(){
+function updateOnline(){const el=$('#online');if(!el)return;if(!room){el.hidden=true;return}
+  const ps=room.peers(),n=ps.length,mm=ps.filter(p=>p.presence&&p.presence.mm&&!p.presence.mm.code),ms=mm.filter(p=>p.presence.mm.mode!=='x').length,mx=mm.length-ms;
+  el.hidden=!n;el.innerHTML=`<span class="dot"></span><span>いまオンライン <b>${n}</b>人${mm.length?`　マッチング待ち：ネタバレなし <b>${ms}</b>人・あり <b>${mx}</b>人`:''}</span>`}
+function renderLobbyList(){updateOnline();
   const el=$('#rl');if(!el)return;
   const list=room?room.peers().filter(p=>p.presence&&p.presence.host&&!p.isMe):[];
   el.innerHTML=list.length?list.map((p,i)=>{const h=p.presence.host;return `<button data-c="${esc(String(h.code).replace(/\D/g,'').slice(0,4))}"><span>${esc(h.nick||'先生')} のルーム（${h.mode==='x'?'ネタバレあり':'ネタバレなし'}）</span><span>${esc(h.n||1)}人 ›</span></button>`}).join(''):`<p class="empty">${room?'今は募集中のルームがありません':'—'}</p>`;
