@@ -820,11 +820,12 @@ $('#m-s').onclick=()=>setMode('s');$('#m-x').onclick=()=>setMode('x');
 
 /* ===== capabilities ===== */
 let roomDone=false,db=null,user=null,room=null,uid=null,canWrite=null,scores=[],dbState='loading';
+const kick=()=>{if(db&&uid)setTimeout(()=>syncBest(),1500)};addEventListener('online',kick);
 const C=window.claude;
 async function boot(){
   if(!C||!C.use){dbState='off';refreshRank();return}
-  C.use('user').then(async u=>{user=u;if(u){try{uid=await u.id()}catch(e){}try{canWrite=await u.can('data.write')}catch(e){}}refreshRank()});
-  C.use('db').then(d=>{db=d;if(!d){dbState='off';refreshRank();return}
+  C.use('user').then(async u=>{user=u;if(u){try{uid=await u.id()}catch(e){}try{canWrite=await u.can('data.write')}catch(e){}}refreshRank();kick()});
+  C.use('db').then(d=>{db=d;if(!d){dbState='off';refreshRank();return}kick();
     const to=setTimeout(()=>{if(dbState==='loading'){dbState='slow';refreshRank()}},10000);
     d.collection('scores').limit(1000).onSnapshot(s=>{clearTimeout(to);dbState='ok';scores=s.docs.map(x=>({id:x.id,...cleanRec(x.data()||{})}));refreshRank()},e=>{clearTimeout(to);dbState='err';refreshRank()});
   });
@@ -909,15 +910,33 @@ async function syncProfile(show){
     await ref.set(nx);if(show&&im())im().textContent='アイコン画像を設定しました。対戦相手とランキングにも表示されます。';
   }catch(e){if(show&&im())im().textContent='画像の保存に失敗しました（この端末では使えます）'}
 }
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);
+const BOARDS=['s_choice','s_type','s_who','x_choice','x_type','x_who'];
+const prof=()=>({nick,icon,...(icon==='img'&&myImg?{img:myImg}:{})});
 async function saveScore(board,score,dif){
   const bk=dif?board+'_d'+dif:board;const best=store.get('best',{});if(!(best[bk]>=score)){best[bk]=score;store.set('best',best)}
   if(!db||!uid||canWrite===false)return dif?'practice':'local';
-  if(dif){try{const ref=db.doc('scores/'+uid);const sn=await ref.get();const cur=sn.exists?cleanRec(sn.data()):{};await ref.set({...cur,nick,icon,...(icon==='img'&&myImg?{img:myImg}:{})})}catch(e){}return 'practice'}
+  if(dif){try{const ref=db.doc('scores/'+uid);const sn=await withTO(ref.get(),12000);const cur=sn.exists?cleanRec(sn.data()):{};await withTO(ref.set({...cur,...prof()}),12000)}catch(e){}return 'practice'}
   try{
-    const ref=db.doc('scores/'+uid);const snap=await ref.get();const cur=snap.exists?cleanRec(snap.data()):{};
-    if(typeof cur[board]==='number'&&cur[board]>=score){if(cur.nick!==nick||cur.icon!==icon)await ref.set({...cur,nick,icon,...(icon==='img'&&myImg?{img:myImg}:{})});return 'kept'}
-    await ref.set({...cur,nick,icon,...(icon==='img'&&myImg?{img:myImg}:{}),[board]:score,[board+'_at']:Date.now()});return 'saved';
-  }catch(e){return 'fail'}
+    const ref=db.doc('scores/'+uid);const snap=await withTO(ref.get(),12000);const cur=snap.exists?cleanRec(snap.data()):{};
+    if(typeof cur[board]==='number'&&cur[board]>=score){if(cur.nick!==nick||cur.icon!==icon)await withTO(ref.set({...cur,...prof()}),12000);return 'kept'}
+    await withTO(ref.set({...cur,...prof(),[board]:score,[board+'_at']:Date.now()}),12000);return 'saved';
+  }catch(e){console.warn('saveScore',e);return 'fail'}
+}
+/* 端末に残っている自己ベスト（今シーズン・ミックス）がランキングに無ければ送り直す */
+let syncing=null;
+function syncBest(){
+  if(syncing)return syncing;
+  syncing=(async()=>{
+    if(!db||!uid||canWrite===false)return false;
+    const best=store.get('best',{});const mine=BOARDS.filter(b=>typeof best[b]==='number'&&best[b]>0);if(!mine.length)return true;
+    try{const ref=db.doc('scores/'+uid);const sn=await withTO(ref.get(),12000);const cur=sn.exists?cleanRec(sn.data()):{};
+      const up={};mine.forEach(b=>{if(!(typeof cur[b]==='number'&&cur[b]>=best[b])){up[b]=best[b];up[b+'_at']=Date.now()}});
+      if(!Object.keys(up).length)return true;
+      await withTO(ref.set({...cur,...prof(),...up}),12000);return true;
+    }catch(e){console.warn('syncBest',e);return false}
+  })().finally(()=>{syncing=null});
+  return syncing;
 }
 
 /* ===== solo ===== */
@@ -1033,7 +1052,8 @@ async function finish(){
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:text()+' '+SHARE_URL})}catch(e){}}
     else m.textContent='この端末では画像つきのシェアができないので、下のプレビューを保存（長押し）して投稿に添付してください。'};
   const r=await saveScore(board,run.score,run.diff);const sv=$('#sv');
-  if(sv)sv.textContent={saved:'ランキングに登録しました！',kept:'ランキングの自己ベストは更新されませんでした。',local:'自己ベストをこの端末に保存しました。',fail:'ランキングへの保存に失敗しました（自己ベストは端末に保存済み）。',practice:'難易度を選んだプレイはランキング対象外です（ランキングは「ミックス」のみ）。自己ベストはこの端末に保存しました。'}[r];
+  if(sv)sv.textContent={saved:'ランキングに登録しました！',kept:'ランキングの自己ベストは更新されませんでした。',local:'自己ベストをこの端末に保存しました。',fail:'通信が不安定でランキングに送れませんでした。自己ベストは端末に保存済みで、次にサイトを開いたときに自動で送り直します。',practice:'難易度を選んだプレイはランキング対象外です（ランキングは「ミックス」のみ）。自己ベストはこの端末に保存しました。'}[r];
+  if(r==='fail'&&sv){const rb=document.createElement('button');rb.className='btn';rb.style.marginLeft='8px';rb.textContent='もう一度送る';rb.onclick=async()=>{rb.disabled=true;rb.textContent='送信中…';const ok=await syncBest();sv.textContent=ok?'ランキングに登録しました！':'まだ送れませんでした。電波の良い所で「もう一度送る」を押すか、次に開いたときに自動で送ります。';if(!ok)sv.appendChild(rb);rb.disabled=false;rb.textContent='もう一度送る'};sv.appendChild(rb)}
   pct=run.diff?null:topPct(board,run.score);if(pct){const pe=$('#pct');if(pe)pe.textContent=`・ランキング上位 ${pct}%`;blob=null;const pv=$('#imgpv');if(pv)pv.style.display='none';drawShare()}
 }
 
