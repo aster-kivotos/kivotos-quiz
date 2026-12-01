@@ -91,7 +91,7 @@ ol.rank li:first-child{border-top:0}
 ol.rank .n{font-weight:900;color:var(--mute);text-align:center}
 ol.rank li:nth-child(1) .n{color:var(--gold);font-size:20px}
 ol.rank li:nth-child(2) .n,ol.rank li:nth-child(3) .n{color:var(--blue)}
-ol.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+ol.rank .nm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;min-width:0;font-weight:700}ol.rank .nmt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%}#tsel{flex-basis:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#tsel select{max-width:100%;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card,transparent);color:inherit}
 ol.rank .sc{font-weight:900;font-variant-numeric:tabular-nums}
 ol.rank li.me{background:var(--blue2);border-radius:10px;padding-inline:6px}
 .note{color:var(--mute);font-size:13px;margin:10px 0 0}
@@ -1156,13 +1156,23 @@ function buildTitles(){titleMap={};const prev=curSeason()-1;if(prev<0)return;
   for(const m of ['s','x']){scores.filter(r=>r['prs_'+m+'_n']===prev&&typeof r['prs_'+m]==='number'&&(r['prs_'+m+'_g']||0)>0).sort((a,b)=>b['prs_'+m]-a['prs_'+m]).slice(0,10)
     .forEach((r,i)=>{const t=RTITLES[Math.min(i,3)];const cur=titleMap[r.id];if(!cur||cur.rank>i)titleMap[r.id]={rank:i,ic:t[0],name:t[1],m,season:prev+1,place:i+1}})}}
 const STITLES={choice:[['📝','選択式の覇者'],['📝','選択式の実力者']],type:[['⚡','早押しの覇者'],['⚡','早押しの実力者']],who:[['🔍','生徒名鑑の主'],['🔍','生徒博士']]};
-let soloMap={};
-function buildSoloTitles(){soloMap={};for(const m of ['s','x'])for(const k of ['choice','type','who']){const K=bkey(m,k);
+let soloAll={};let myTtl=store.get('ttl','auto');
+const KN={choice:'選択式',type:'早押し入力',who:'誰でしょう'},MN=m=>m==='x'?'ネタバレあり':'ネタバレなし';
+function buildSoloTitles(){soloAll={};for(const m of ['s','x'])for(const k of ['choice','type','who']){const K=bkey(m,k);
   scores.filter(s=>typeof s[K]==='number'&&s[K]>0).sort((a,b)=>b[K]-a[K]||(a[K+'_at']||0)-(b[K+'_at']||0)).slice(0,3)
-  .forEach((r,i)=>{const cur=soloMap[r.id];if(!cur||cur.place>i+1||(cur.place===i+1&&m==='s'&&cur.m==='x'))soloMap[r.id]={place:i+1,m,k,t:STITLES[k][i?1:0]}})}}
-const rtitle=id=>{if(!id)return '';const t=titleMap[id],s=soloMap[id];const kn={choice:'選択式',type:'早押し入力',who:'誰でしょう'};
-  return (t?`<small class="rtl" title="シーズン${t.season} ${t.m==='x'?'ネタバレあり':'ネタバレなし'}部門 ${t.place}位">${t.ic}${esc(t.name)}</small>`:'')
-   +(s?`<small class="rtl" title="現在 ${s.m==='x'?'ネタバレあり':'ネタバレなし'}・${kn[s.k]} ${s.place}位">${s.t[0]}${esc(s.t[1])}</small>`:'')};
+  .forEach((r,i)=>{const t=STITLES[k][i?1:0];(soloAll[r.id]||(soloAll[r.id]=[])).push({key:K,ic:t[0],name:t[1],place:i+1,m,desc:`いま ${MN(m)}・${KN[k]} ${i+1}位`})})}
+  for(const id in soloAll)soloAll[id].sort((a,b)=>a.place-b.place||(a.m==='s'?-1:1))}
+function ownedTitles(id){const o=[];const t=titleMap[id];if(t)o.push({key:'season',ic:t.ic,name:t.name,place:t.place,desc:`シーズン${t.season} 対戦レート ${MN(t.m)}部門 ${t.place}位`});return o.concat(soloAll[id]||[])}
+function pickTitle(id,ctx){const own=ownedTitles(id);if(!own.length)return null;
+  if(ctx){const f=own.find(o=>o.key===ctx);if(f)return f}
+  const rec=scores.find(s=>s.id===id);const ch=id===uid?myTtl:(rec&&typeof rec.ttl==='string'?rec.ttl:'auto');
+  if(ch==='none')return null;return own.find(o=>o.key===ch)||own[0]}
+const rtitle=(id,ctx)=>{const t=id&&pickTitle(id,ctx);return t?`<small class="rtl" title="${esc(t.desc)}">${t.ic}${esc(t.name)}</small>`:''};
+function drawTsel(){const el=$('#tsel');if(!el)return;const own=uid?ownedTitles(uid):[];
+  if(!own.length){el.innerHTML=`<span style="font-weight:800">称号</span><span class="note" style="margin:0">まだ持っていません。ソロの各モードで3位以内、または対戦レートのシーズン10位以内に入るともらえます。</span>`;return}
+  el.innerHTML=`<label for="tsl" style="font-weight:800">称号</label><select id="tsl"><option value="auto">おまかせ（いちばん良いもの）</option>${own.map(o=>`<option value="${esc(o.key)}"${o.key===myTtl?' selected':''}>${o.ic}${esc(o.name)}（${esc(o.desc)}）</option>`).join('')}<option value="none"${myTtl==='none'?' selected':''}>表示しない</option></select><span class="note" style="margin:0;flex-basis:100%">持っている称号：${own.length}個。順位が下がると、その称号はなくなります。</span>`;
+  $('#tsl').onchange=e=>{myTtl=e.target.value;store.set('ttl',myTtl);saveProfNow();refreshRank()}}
+async function saveProfNow(){if(!db||!uid||canWrite===false)return;try{const ref=db.doc('scores/'+uid);const sn=await withTO(ref.get(),12000);if(!sn.exists)return;await withTO(ref.set({...cleanRec(sn.data()),...prof()}),12000)}catch(e){console.warn('saveProf',e)}}
 const fmtJ=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
 if(store.get('season',0)!==2){store.set('best',{});store.set('season',2)}
 let mode=store.get('mode','s');
@@ -1218,7 +1228,7 @@ function home(){
   ${sp?'<p class="warn"><b>ネタバレあり</b>：メインストーリー（Vol.1〜最終編）の展開や正体に関わる問題が出ます。</p>':''}
   <div class="home">
     <div class="plays">
-      <div class="nick"><label for="nick">ニックネーム</label><input id="nick" maxlength="16" placeholder="例：アビドスの先生" value="${esc(nick)}"><div style="flex-basis:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-weight:800">アイコン</span><div class="icons" id="isel">${myImg?`<button data-ic="img" aria-pressed="${icon==='img'}" aria-label="自分の画像"><img src="${esc(myImg)}" alt=""></button>`:''}${ICONS.map(x=>`<button data-ic="${x}" aria-pressed="${x===icon}" aria-label="アイコン ${x}">${x}</button>`).join('')}<label class="upl">＋ 画像を使う<input type="file" id="ifile" accept="image/png,image/jpeg,image/webp,image/gif"></label></div><span class="note" id="imsg" style="margin:0;flex-basis:100%"></span></div></div>
+      <div class="nick"><label for="nick">ニックネーム</label><input id="nick" maxlength="16" placeholder="例：アビドスの先生" value="${esc(nick)}"><div style="flex-basis:100%;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-weight:800">アイコン</span><div class="icons" id="isel">${myImg?`<button data-ic="img" aria-pressed="${icon==='img'}" aria-label="自分の画像"><img src="${esc(myImg)}" alt=""></button>`:''}${ICONS.map(x=>`<button data-ic="${x}" aria-pressed="${x===icon}" aria-label="アイコン ${x}">${x}</button>`).join('')}<label class="upl">＋ 画像を使う<input type="file" id="ifile" accept="image/png,image/jpeg,image/webp,image/gif"></label></div><span class="note" id="imsg" style="margin:0;flex-basis:100%"></span></div><div id="tsel"></div></div>
       <div class="nick"><span style="font-weight:800">難易度</span><div class="seg" id="dsel" role="group" aria-label="難易度">${[0,1,2,3].map(d=>`<button data-d="${d}" aria-pressed="${d===diff}">${DL[d]}</button>`).join('')}</div><span class="note" style="margin:0">正解の得点：<b class="d1">初級 100点</b>・<b class="d2">中級 200点</b>・<b class="d3">上級 300点</b>＋早さボーナス（最大1.5倍）。ランキングに載るのは「ミックス」（毎回 初級3・中級4・上級3 の割合で出題）のプレイだけです</span></div>
       <button class="play" data-go="choice"><span class="ic">４</span><span><b>選択式クイズ</b><span>4択から選ぶ。${N}問・各${TCH}秒。早く答えるほど高得点</span></span><span class="go">›</span></button>
       <button class="play pk" data-go="type"><span class="ic">!</span><span><b>早押し入力クイズ</b><span>問題文が流れる途中で押して、答えを入力。早く押すほど高得点</span></span><span class="go">›</span></button>
@@ -1252,7 +1262,7 @@ function drawTops(){const el=$('#tops');if(!el)return;if(dbState!=='ok'){el.inne
   el.innerHTML=sec(mode)+sec(mode==='x'?'s':'x');
   el.querySelectorAll('.topc').forEach(b=>b.onclick=()=>{tab=b.dataset.k;store.set('tab',tab);if(b.dataset.m!==mode){setMode(b.dataset.m);return}refreshRank()});
 }
-function refreshRank(){updateTotal();
+function refreshRank(){updateTotal();drawTsel();
   const t=$('#tabs'),el=$('#rank');if(!t||!el)return;
   drawTops();
   t.innerHTML=KINDS.map(([k,l])=>`<button data-t="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
@@ -1265,9 +1275,9 @@ function refreshRank(){updateTotal();
   else if(dbState==='slow')msg='ランキングの読み込みに時間がかかっています…';
   else if(dbState==='err')msg='ランキングを読み込めませんでした。';
   else if(canWrite===false)msg='閲覧のみの権限のため、スコアはランキングに登録されません（自己ベストは端末に保存）。';
-  el.innerHTML=(rows.length?`<ol class="rank">${rows.map((r,i)=>`<li class="${r.id===uid?'me':''}"><span class="n">${i+1}</span><span class="nm">${av(r.icon,r.id)}${esc(r.nick||'名無しの先生')}${rtitle(r.id)}</span><span class="sc">${esc(r[K])}${isR?`<small style="font-weight:700;color:var(--mute)"> ${esc(r[W]||0)}勝${esc(Math.max(0,(r[G]||0)-(r[W]||0)))}敗</small>`:''}</span></li>`).join('')}</ol>`:`<p class="empty">${dbState==='loading'?'読み込み中…':'まだ記録がありません。最初の1位になろう'}</p>`)
+  el.innerHTML=(rows.length?`<ol class="rank">${rows.map((r,i)=>`<li class="${r.id===uid?'me':''}"><span class="n">${i+1}</span><span class="nm"><span class="nmt">${av(r.icon,r.id)}${esc(r.nick||'名無しの先生')}</span>${rtitle(r.id,isR?null:K)}</span><span class="sc">${esc(r[K])}${isR?`<small style="font-weight:700;color:var(--mute)"> ${esc(r[W]||0)}勝${esc(Math.max(0,(r[G]||0)-(r[W]||0)))}敗</small>`:''}</span></li>`).join('')}</ol>`:`<p class="empty">${dbState==='loading'?'読み込み中…':'まだ記録がありません。最初の1位になろう'}</p>`)
    +(isR?`<p class="note">レートは2週間ごとのシーズン制です。いまはシーズン${curSeason()+1}（${fmtJ(seasonStart(curSeason()+1))}まで）。シーズン終了時の各部門の上位10人には、次のシーズンのあいだ名前の横に称号がつきます（1位👑キヴォトス最強の先生・2位🥈シャーレのエース・3位🥉戦術対抗戦の常連・4〜10位🎖️精鋭の先生）。</p>`:'')
-   +(!isR?`<p class="note">各モードの1〜3位には、いまの順位に合わせて名前の横に称号がつきます（1位：${STITLES[tab][0][0]}${STITLES[tab][0][1]}、2・3位：${STITLES[tab][1][1]}）。順位が変わると称号もすぐ入れ替わります。</p>`:'')+(local!=null?`<p class="note">あなたの自己ベスト：<b>${esc(local)}</b> 点</p>`:'')+(msg?`<p class="note">${msg}</p>`:'');
+   +(!isR?`<p class="note">各モードの1〜3位には、いまの順位に合わせて名前の横に称号がつきます（1位：${STITLES[tab][0][0]}${STITLES[tab][0][1]}、2・3位：${STITLES[tab][1][1]}）。順位が変わると称号もすぐ入れ替わります。持っている称号は、上のニックネーム欄の「称号」で付け替えられます（各モードの表では、そのモードの称号が優先して出ます）。</p>`:'')+(local!=null?`<p class="note">あなたの自己ベスト：<b>${esc(local)}</b> 点</p>`:'')+(msg?`<p class="note">${msg}</p>`:'');
 }
 function myRate(md){const m=scores.find(s=>s.id===uid);const v=m&&m['rate_'+md];return typeof v==='number'&&isFinite(v)?v:1500}
 const rateOf=(p,md)=>{const r=p.presence.rate;const v=r&&typeof r==='object'?Number(r[md]):NaN;return isFinite(v)&&v>0?v:1500};
@@ -1298,7 +1308,7 @@ async function syncProfile(show){
 }
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);
 const BOARDS=['s_choice','s_type','s_who','x_choice','x_type','x_who'];
-const prof=()=>({nick,icon,...(icon==='img'&&myImg?{img:myImg}:{})});
+const prof=()=>({nick,icon,ttl:myTtl,...(icon==='img'&&myImg?{img:myImg}:{})});
 async function saveScore(board,score,dif){
   const bk=dif?board+'_d'+dif:board;const best=store.get('best',{});if(!(best[bk]>=score)){best[bk]=score;store.set('best',best)}
   if(!db||!uid||canWrite===false)return dif?'practice':'local';
@@ -1475,13 +1485,18 @@ function updateWaitBan(){const el=$('#waitban');if(!el)return;if(!room){el.hidde
   el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{if(b.dataset.wm!==mode)setMode(b.dataset.wm);matchmake()});
   el.querySelectorAll('[data-wc]').forEach(b=>b.onclick=()=>{if(b.dataset.wmode!==mode)setMode(b.dataset.wmode);enterRoom(b.dataset.wc,false)});
 }
-let awayT=null;const AWAY_MS=210000;
+let awayT=null;const AWAY_MS=210000;let lastPh='';
+const PHN={home:'ホーム',solo:'ソロ',lobby:'対戦ロビー',battle:'対戦中'};
+const phaseOf=v=>v==='play'||v==='result'?'solo':v==='lobby'||v==='mm'?'lobby':v==='battle'?'battle':'home';
+setInterval(()=>{if(!room)return;const p=phaseOf(view);if(p!==lastPh){lastPh=p;room.presence({v:p}).catch(()=>{})}},1000);
 document.addEventListener('visibilitychange',()=>{if(!room)return;clearTimeout(awayT);
   if(document.hidden)awayT=setTimeout(()=>{room.presence({on:0}).catch(()=>{})},AWAY_MS);
   else room.presence({on:1}).catch(()=>{})});
 function updateOnline(){updateWaitBan();const el=$('#online');if(!el)return;if(!room){el.hidden=true;return}
   const ps=room.peers(),n=ps.filter(p=>{const q=p.presence||{};return q.on!==0||q.mm||q.host}).length,mm=ps.filter(p=>p.presence&&p.presence.mm&&!p.presence.mm.code),ms=mm.filter(p=>p.presence.mm.mode!=='x').length,mx=mm.length-ms;
-  el.hidden=!n;el.innerHTML=`<span class="dot"></span><span>いまオンライン <b>${n}</b>人${mm.length?`　マッチング待ち：ネタバレなし <b>${ms}</b>人・あり <b>${mx}</b>人`:''}</span>`}
+  const act=ps.filter(p=>{const q=p.presence||{};return q.on!==0||q.mm||q.host}),pc={};act.forEach(p=>{const q=p.presence||{};if(q.mm&&!q.mm.code)return;const v=PHN[q.v]?q.v:'home';pc[v]=(pc[v]||0)+1});
+  const br=Object.keys(PHN).filter(k=>pc[k]).map(k=>`${PHN[k]} <b>${pc[k]}</b>`).join('・');
+  el.hidden=!n;el.innerHTML=`<span class="dot"></span><span>いまオンライン <b>${n}</b>人${br?`（${br}${mm.length?'':''}）`:''}${mm.length?`　マッチング待ち：ネタバレなし <b>${ms}</b>人・あり <b>${mx}</b>人`:''}</span>`}
 function renderLobbyList(){updateOnline();
   const el=$('#rl');if(!el)return;
   const list=room?room.peers().filter(p=>p.presence&&p.presence.host&&!p.isMe):[];
