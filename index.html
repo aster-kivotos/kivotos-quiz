@@ -20,6 +20,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:site_name" content="キヴォトス検定">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"キヴォトス検定","description":"ブルーアーカイブのファンメイド非公式クイズ。ネタバレなし／ありの2部門、4択・早押し入力・誰でしょう？の3形式で全315問＋生徒当て28人。難易度別の得点、ランキング、オンライン対戦（レート戦）つき。","applicationCategory":"GameApplication","inLanguage":"ja","isAccessibleForFree":true}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1288f5">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="キヴォトス検定">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>html,body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head>
 <body>
@@ -530,7 +538,13 @@ function shareUI(text){const u=SHARE_URL,full=text+' '+u;
   <div class="sns"><a class="x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(u)}" target="_blank" rel="noopener">Xでシェア</a><a class="line" href="https://line.me/R/share?text=${encodeURIComponent(full)}" target="_blank" rel="noopener">LINEで送る</a></div><p class="note shmsg" style="margin:0"></p></div>`}
 function wireShare(root){root.querySelectorAll('.shcopy').forEach(b=>b.onclick=async()=>{const m=b.closest('.share').querySelector('.shmsg');
   try{await navigator.clipboard.writeText(b.dataset.t);m.textContent='コピーしました！'}catch(e){const i=b.closest('.share').querySelector('.shurl');i.focus();i.select();m.textContent='コピーできなかったので、選択されたリンクを長押し（Ctrl+C）でコピーしてください。'}})}
-$('#shbtn').onclick=()=>{const p=$('#shpanel');p.hidden=!p.hidden;$('#shbtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){$('#shbody').innerHTML=shareUI('ブルアカのファンクイズ「キヴォトス検定」で遊ぼう！ネタバレなし・ありの2部門 #ブルアカ #キヴォトス検定');wireShare(p)}};
+let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+function installUI(){
+  if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const how=deferredInstall?'<button class="btn pri" id="inst">ホーム画面に追加する</button>':ios?'<p style="margin:0">Safariの下にある共有ボタン（□に↑のマーク）をタップして、「ホーム画面に追加」を選んでください。</p>':'<p style="margin:0">ブラウザのメニュー（︙）から「ホーム画面に追加」または「アプリをインストール」を選んでください。</p>';
+  return `<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><h3 style="margin:0 0 8px;font-size:17px">アプリとしてホーム画面に置く</h3>${how}</div>`}
+$('#shbtn').onclick=()=>{const p=$('#shpanel');p.hidden=!p.hidden;$('#shbtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){$('#shbody').innerHTML=shareUI('ブルアカのファンクイズ「キヴォトス検定」で遊ぼう！ネタバレなし・ありの2部門 #ブルアカ #キヴォトス検定');wireShare(p);$('#shbody').insertAdjacentHTML('beforeend',installUI());const ib=$('#inst');if(ib)ib.onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;ib.remove()}}};
 const bkey=(m,k)=>k==='rate'?'rate_'+m:m+'_'+k;
 let mode=store.get('mode','s');
 let nick=store.get('nick','');
@@ -879,5 +893,6 @@ setMode(mode);boot();
 }
 </script>
 
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
 </body>
 </html>
