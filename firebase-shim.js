@@ -45,14 +45,21 @@
     var me=Math.random().toString(36).slice(2,12),mine={},subs=[],peers=[],uid=null,myRef=null;
     var base=rtdb.ref('rooms/'+name+'/peers');
     var started=ready.then(function(u){uid=u?u.uid:null;myRef=base.child(me);myRef.onDisconnect().remove()});
+    /* 生存確認：表示中（またはマッチング待ち・募集中）のあいだ1分ごとに時刻を更新し、4分更新のない接続は数えない */
+    var off=0;try{rtdb.ref('.info/serverTimeOffset').on('value',function(s){off=s.val()||0})}catch(e){}
+    var FRESH=240000,wrote=false;
+    function beat(){if(!myRef||!uid||!wrote)return;var vis=typeof document==='undefined'||document.visibilityState!=='hidden';if(vis||mine.mm||mine.host)myRef.set({p:JSON.parse(JSON.stringify(mine)),by:uid,t:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})}
+    setInterval(beat,60000);if(typeof document!=='undefined')document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')beat()});
+    setInterval(function(){subs.slice().forEach(function(f){try{f({peers:live(),joined:[],left:[],updated:[]})}catch(e){}})},30000);
+    function live(){var now=Date.now()+off;return peers.filter(function(p){return p.isMe||!p.updatedAt||now-p.updatedAt<FRESH})}
     started.then(function(){base.on('value',function(s){var v=s.val()||{};
       peers=Object.keys(v).map(function(k){var x=v[k]||{};return {peer:k,by:x.by||null,isMe:k===me,sameTab:k===me,kind:'viewer',guest:false,presence:x.p||{},updatedAt:x.t||0}});
-      subs.slice().forEach(function(f){try{f({peers:peers,joined:[],left:[],updated:[]})}catch(e){console.error(e)}})},function(e){console.error('対戦ルームの読み込みに失敗',e)})});
+      subs.slice().forEach(function(f){try{f({peers:live(),joined:[],left:[],updated:[]})}catch(e){console.error(e)}})},function(e){console.error('対戦ルームの読み込みに失敗',e)})});
     return {name:name,
       presence:function(patch){Object.keys(patch).forEach(function(k){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]});
         var body=JSON.parse(JSON.stringify(mine));
-        return started.then(function(){if(myRef&&uid)return myRef.set({p:body,by:uid,t:firebase.database.ServerValue.TIMESTAMP})})},
-      peers:function(){return peers},
+        wrote=true;return started.then(function(){if(myRef&&uid)return myRef.set({p:body,by:uid,t:firebase.database.ServerValue.TIMESTAMP})})},
+      peers:function(){return live()},
       onPeers:function(f){subs.push(f);return function(){var i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
       on:function(){return function(){}},emit:function(){return Promise.resolve()},
       connected:function(){return true},onConnection:function(f){f(true);return function(){}},
