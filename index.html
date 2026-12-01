@@ -78,6 +78,12 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:
 .tabs button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 ol.rank{list-style:none;margin:0;padding:0}
+.tops{margin:0 0 14px}.tops h3{font-size:14px;margin:10px 0 6px;color:var(--mute)}
+.topg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.topc{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0;background:var(--card,transparent);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.topc[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.topc .k{font-size:12px;font-weight:800;color:var(--mute)}.topc .w{display:flex;align-items:center;gap:6px;font-weight:800;min-width:0}
+.topc .w b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topc .v{font-size:20px;font-weight:900;color:var(--blue)}.topc .none{font-size:13px;color:var(--mute);font-weight:700}
 ol.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 ol.rank li:first-child{border-top:0}
 ol.rank .n{font-weight:900;color:var(--mute);text-align:center}
@@ -851,7 +857,7 @@ function home(){
       <p class="note" id="total" hidden></p>
       <p class="note">収録問題：ネタバレなし ${Q.filter(q=>q.mode==='s').length}問／ネタバレあり ${Q.filter(q=>q.mode==='x').length}問</p>
     </div>
-    <section class="panel"><h2>ランキング<small style="font-size:14px;color:var(--mute);font-weight:700">（${mode==='x'?'ネタバレあり':'ネタバレなし'}部門）</small></h2><div class="tabs" id="tabs"></div><div id="rank"></div></section>
+    <section class="panel"><h2>ランキング<small style="font-size:14px;color:var(--mute);font-weight:700">（${mode==='x'?'ネタバレあり':'ネタバレなし'}部門）</small></h2><div class="tops" id="tops"></div><div class="tabs" id="tabs"></div><div id="rank"></div></section>
   </div>`;
   app.querySelectorAll('#dsel button').forEach(b=>b.onclick=()=>{diff=+b.dataset.d;store.set('diff',diff);app.querySelectorAll('#dsel button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   app.querySelectorAll('#isel button').forEach(b=>b.onclick=()=>{icon=b.dataset.ic;store.set('icon',icon);app.querySelectorAll('#isel button').forEach(x=>x.setAttribute('aria-pressed',x===b));syncProfile()});
@@ -868,8 +874,16 @@ function home(){
   refreshRank();updateOnline();
 }
 function updateTotal(){const el=$('#total');if(!el)return;if(dbState!=='ok'||!scores.length){el.hidden=true;return}el.hidden=false;el.innerHTML=`これまでに遊んでくれた先生：<b>${scores.length}</b>人`}
+function topOf(m,k){const K=bkey(m,k),G='games_'+m;return scores.filter(s=>typeof s[K]==='number'&&(k!=='rate'||s[G]>0)).sort((a,b)=>b[K]-a[K]||(a[K+'_at']||0)-(b[K+'_at']||0))[0]||null}
+function drawTops(){const el=$('#tops');if(!el)return;if(dbState!=='ok'){el.innerHTML='';return}
+  const sec=m=>`<h3>👑 各モードのトップ（${m==='x'?'ネタバレあり':'ネタバレなし'}部門）</h3><div class="topg">${KINDS.map(([k,l])=>{const r=topOf(m,k),K=bkey(m,k);
+    return `<button class="topc" data-m="${m}" data-k="${k}" aria-pressed="${m===mode&&k===tab}"><div class="k">${l}</div>${r?`<div class="w">${av(r.icon,r.id)}<b>${esc(r.nick||'名無しの先生')}</b></div><div class="v">${esc(r[K])}${k==='rate'?'':'<small style="font-size:12px"> 点</small>'}</div>`:'<div class="none">まだ記録なし</div>'}</button>`}).join('')}</div>`;
+  el.innerHTML=sec(mode)+sec(mode==='x'?'s':'x');
+  el.querySelectorAll('.topc').forEach(b=>b.onclick=()=>{tab=b.dataset.k;store.set('tab',tab);if(b.dataset.m!==mode){setMode(b.dataset.m);return}refreshRank()});
+}
 function refreshRank(){updateTotal();
   const t=$('#tabs'),el=$('#rank');if(!t||!el)return;
+  drawTops();
   t.innerHTML=KINDS.map(([k,l])=>`<button data-t="${k}" aria-pressed="${k===tab}">${l}</button>`).join('');
   t.querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;store.set('tab',tab);refreshRank()});
   const K=bkey(mode,tab),isR=tab==='rate',G='games_'+mode,W='wins_'+mode;
