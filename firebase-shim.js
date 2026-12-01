@@ -27,7 +27,7 @@
       function(){return ready.then(function(){return r.get()}).then(snapDoc)})},
     set:function(d){return viaRest(rest('PATCH',path,{fields:enc(d).mapValue.fields}).then(function(){}),function(){return ready.then(function(){return r.set(d)})})},
     update:function(d){return ready.then(function(){return r.update(d)})},
-    delete:function(){return ready.then(function(){return r.delete()})},
+    delete:function(){return viaRest(rest('DELETE',path).then(function(){}),function(){return ready.then(function(){return r.delete()})})},
     onSnapshot:function(n,e){return r.onSnapshot(function(s){n(snapDoc(s))},e)}}}
   function query(ref){return {
     limit:function(n){return query(ref.limit(n))},
@@ -35,7 +35,10 @@
     where:function(a,b,c){return query(ref.where(a,b,c))},
     get:function(){return ref.get().then(function(s){return {docs:s.docs.map(snapDoc)}})},
     onSnapshot:function(n,e){return ref.onSnapshot(function(s){n({docs:s.docs.map(snapDoc),fromCache:s.metadata.fromCache})},e)}}}
-  var db={doc:docRef,collection:function(p){var q=query(fs.collection(p));q.doc=function(id){return docRef(p+'/'+id)};q.path=p;return q}};
+  function listAll(p){var out=[];function page(tok){return rest('GET',p+'?pageSize=300'+(tok?'&pageToken='+encodeURIComponent(tok):'')).then(function(j){
+    (j&&j.documents||[]).forEach(function(d){var id=d.name.split('/').pop(),v=dec({mapValue:{fields:d.fields||{}}});out.push({id:id,exists:true,data:function(){return v}})});
+    if(j&&j.nextPageToken&&out.length<3000)return page(j.nextPageToken);return out})}return page('')}
+  var db={doc:docRef,collection:function(p){var q=query(fs.collection(p));q.doc=function(id){return docRef(p+'/'+id)};q.path=p;q.list=function(){return listAll(p)};return q}};
   var user={id:function(){return ready.then(function(u){return u?u.uid:null})},can:function(){return ready.then(function(u){return !!u})},
     isOwner:function(){return Promise.resolve(false)},canEdit:function(){return Promise.resolve(false)},name:function(){return Promise.resolve('')}};
   function mkRoom(name){
