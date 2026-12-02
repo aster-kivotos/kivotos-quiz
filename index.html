@@ -2551,7 +2551,7 @@ const headHint=a=>`💡ヒント：頭文字は「${[...a][0]}」（${[...a].len
 const KINDS=[['choice','選択式'],['type','早押し入力'],['who','誰でしょう'],['serif','セリフ当て'],['rate','対戦レート']];
 const SHARE_URL='https://aster-kivotos.github.io/kivotos-quiz/';
 const FMTL={choice:'選択式',type:'早押し入力',who:'誰でしょう',serif:'セリフ当て',torment:'TORMENT'};
-/* ===== 総力戦 TORMENT：ゲキムズだけ5問・1日1回（日本時間で日付が変わるとリセット） ===== */
+/* ===== 総力戦 TORMENT：ゲキムズからランダム5問（まだ出ていない問題を優先）・1日1回（日本時間で日付が変わるとリセット） ===== */
 const TM_N=5,jday=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const tmCount=id=>{if(id===uid)return Math.max(store.get('tm_n',0),(scores.find(x=>x.id===id)||{}).tm||0);const r=scores.find(x=>x.id===id);return r&&typeof r.tm==='number'?r.tm:0};
 const tmDone=()=>store.get('tm_day','')===jday()||((scores.find(x=>x.id===uid)||{}).tm_last===jday());
@@ -2559,8 +2559,8 @@ function tmBtn(){const d=tmDone(),r=store.get('tm_res',null),n=tmCount(uid);
   return `<button class="play tm" data-go="torment"${d?' disabled':''}><span class="ic">💀</span><span><b>総力戦 TORMENT</b><span>${d?`今日は挑戦済み${r&&r.day===jday()?`（${r.cnt}/${TM_N}問正解）`:''}。日本時間の0時にまた挑戦できます`:`ゲキムズ問題だけ${TM_N}問。<b style="display:inline;font-size:inherit;color:#fbcfe8">1日1回だけ</b>（途中でやめても1回）。全問正解で称号「💀TORMENT踏破者」`}${n?`　踏破 ${n}回`:''}</span></span><span class="go">${d?'✓':'›'}</span></button>`}
 function startTorment(){if(tmDone()){home();return}
   const day=jday();store.set('tm_day',day);store.set('tm_res',{day,cnt:0});saveTm(false);
-  const r=rng(+day.replace(/-/g,'')*7+(mode==='x'?3:0));const pool=Q.filter(q=>q.g&&(q.mode==='s'||mode==='x'));
-  run={fmt:'choice',tm:true,mode,diff:3,qs:shuffle(pool,r).slice(0,TM_N).map(q=>({q,c:shuffle(q.c.map((t,i)=>({t,ok:i===0})),r)})),i:0,score:0,log:[]};next()}
+  const r=rng(Date.now());const pool=Q.filter(q=>q.g&&(q.mode==='s'||mode==='x'));
+  run={fmt:'choice',tm:true,mode,diff:3,qs:freshFirst(shuffle(pool,r),q=>q.id,seenMap()).slice(0,TM_N).map(q=>({q,c:shuffle(q.c.map((t,i)=>({t,ok:i===0})),r)})),i:0,score:0,log:[]};next()}
 async function saveTm(clear){if(!db||!uid||canWrite===false)return;
   try{const ref=db.doc('scores/'+uid);const sn=await withTO(ref.get(),12000);const cur=sn.exists?cleanRec(sn.data()):{};
     await withTO(ref.set({...cur,...prof(),tm_last:jday(),...(clear?{tm:Math.max(cur.tm||0,store.get('tm_n',0))}:{})}),12000)}catch(e){console.warn('saveTm',e)}}
