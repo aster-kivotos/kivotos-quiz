@@ -5,6 +5,12 @@
   firebase.initializeApp(cfg);
   var auth=firebase.auth(),fs=firebase.firestore(),rtdb=null;
   if(cfg.databaseURL){try{rtdb=firebase.database()}catch(e){console.error('Realtime Database に接続できません',e)}}
+  /* 対戦サーバー（Realtime Database）の接続監視。切れたままなら張り直し、だめならロングポーリングに切り替える */
+  var conn=false,connSubs=[],down=0,tries=0;
+  function kick(){try{rtdb.goOffline();rtdb.goOnline()}catch(e){}}
+  if(rtdb){try{rtdb.ref('.info/connected').on('value',function(s){conn=!!s.val();if(conn){down=0;tries=0}connSubs.slice().forEach(function(f){try{f(conn)}catch(e){}})})}catch(e){}
+    setInterval(function(){if(conn)return;down+=5;if(down>=10&&down%10===0){tries++;if(tries===2){try{firebase.database.INTERNAL.forceLongPolling()}catch(e){}}kick()}},5000);
+    if(typeof document!=='undefined')document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&!conn)kick()})}
   var ready=new Promise(function(res){
     var done=false;auth.onAuthStateChanged(function(u){if(u&&!done){done=true;res(u)}});
     auth.signInAnonymously().catch(function(e){console.error('匿名ログインに失敗',e);if(!done){done=true;res(null)}});
@@ -45,6 +51,10 @@
     var me=Math.random().toString(36).slice(2,12),mine={},subs=[],peers=[],uid=null,myRef=null;
     var base=rtdb.ref('rooms/'+name+'/peers');
     var started=ready.then(function(u){uid=u?u.uid:null;myRef=base.child(me);myRef.onDisconnect().remove()});
+    var readErr=null;
+    /* 再接続したら、切断時に消えた自分の在席情報を書き直す（onDisconnect は1回きりなので張り直す） */
+    connSubs.push(function(c){if(!c||!myRef||!uid)return;try{myRef.onDisconnect().remove()}catch(e){}if(wrote)myRef.set({p:JSON.parse(JSON.stringify(mine)),by:uid,t:firebase.database.ServerValue.TIMESTAMP}).catch(function(){});
+      if(readErr){readErr=null;listen()}});
     /* 生存確認：表示中（またはマッチング待ち・募集中）のあいだ1分ごとに時刻を更新し、4分更新のない接続は数えない */
     var off=0;try{rtdb.ref('.info/serverTimeOffset').on('value',function(s){off=s.val()||0})}catch(e){}
     var FRESH=240000,wrote=false;
@@ -52,9 +62,10 @@
     setInterval(beat,60000);if(typeof document!=='undefined')document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')beat()});
     setInterval(function(){subs.slice().forEach(function(f){try{f({peers:live(),joined:[],left:[],updated:[]})}catch(e){}})},30000);
     function live(){var now=Date.now()+off;return peers.filter(function(p){return p.isMe||!p.updatedAt||now-p.updatedAt<FRESH})}
-    started.then(function(){base.on('value',function(s){var v=s.val()||{};
+    function listen(){base.on('value',function(s){readErr=null;var v=s.val()||{};
       peers=Object.keys(v).map(function(k){var x=v[k]||{};return {peer:k,by:x.by||null,isMe:k===me,sameTab:k===me,kind:'viewer',guest:false,presence:x.p||{},updatedAt:x.t||0}});
-      subs.slice().forEach(function(f){try{f({peers:live(),joined:[],left:[],updated:[]})}catch(e){console.error(e)}})},function(e){console.error('対戦ルームの読み込みに失敗',e)})});
+      subs.slice().forEach(function(f){try{f({peers:live(),joined:[],left:[],updated:[]})}catch(e){console.error(e)}})},function(e){readErr=e;console.error('対戦ルームの読み込みに失敗',e)})}
+    started.then(listen);
     return {name:name,
       presence:function(patch){Object.keys(patch).forEach(function(k){if(patch[k]===null)delete mine[k];else mine[k]=patch[k]});
         var body=JSON.parse(JSON.stringify(mine));
@@ -62,7 +73,8 @@
       peers:function(){return live()},
       onPeers:function(f){subs.push(f);return function(){var i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
       on:function(){return function(){}},emit:function(){return Promise.resolve()},
-      connected:function(){return true},onConnection:function(f){f(true);return function(){}},
+      connected:function(){return conn&&!!uid&&!readErr},status:function(){return !uid?'noauth':readErr?'denied':conn?'ok':'offline'},
+      onConnection:function(f){var g=function(){f(conn)};connSubs.push(g);g();return function(){var i=connSubs.indexOf(g);if(i>=0)connSubs.splice(i,1)}},
       leave:function(){base.off();return started.then(function(){if(myRef)return myRef.remove()})},
       join:function(n){return Promise.resolve(mkRoom(n))}};
   }
