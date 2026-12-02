@@ -2590,12 +2590,15 @@ $('#shbtn').onclick=()=>{const p=$('#shpanel');p.hidden=!p.hidden;$('#shbtn').se
 const bkey=(m,k)=>k==='rate'?'rate_'+m:m+'_'+k;
 /* 2026-12-01 ランキングリセット：これより前の点数・レート・戦績は読み込み時に無視し、次の書き込みで消す */
 const RESET_AT=Date.parse('2026-12-01T04:45:00Z');
+/* 誰でしょう？はヒント順シャッフル化（12/2）に合わせて記録を仕切り直し。旧記録は消さずに表示対象外にする */
+const WHO_RESET_AT=Date.parse('2026-12-02T09:00:00Z');
+try{if(!store.get('whoReset2',false)){const b=store.get('best',{});Object.keys(b).forEach(k=>{if(/^[sx]_who/.test(k))delete b[k]});store.set('best',b);store.set('whoReset2',true)}}catch(e){}
 /* 対戦レートは2週間ごとのシーズン制。前シーズンの最終レートは prs_<部門>（prs_<部門>_n=シーズン番号, _g=試合数）に移して称号の判定に使う */
 const SEASON_LEN=14*864e5;
 const seasonIdx=t=>Math.floor((t-RESET_AT)/SEASON_LEN);
 const seasonStart=i=>RESET_AT+i*SEASON_LEN;
 const curSeason=()=>Math.max(0,seasonIdx(Date.now()));
-function cleanRec(d){d={...d};const cs=curSeason();for(const m of ['s','x']){for(const k of ['choice','type','who','serif']){const K=m+'_'+k;if(!((d[K+'_at']||0)>=RESET_AT)){delete d[K];delete d[K+'_at']}}
+function cleanRec(d){d={...d};const cs=curSeason();for(const m of ['s','x']){for(const k of ['choice','type','who','serif']){const K=m+'_'+k;if(!((d[K+'_at']||0)>=(k==='who'?WHO_RESET_AT:RESET_AT))){delete d[K];delete d[K+'_at']}}
   const at=d['rate_'+m+'_at']||0;
   if(!(at>=seasonStart(cs))){const si=seasonIdx(at);
     if(at>=RESET_AT&&typeof d['rate_'+m]==='number'&&(d['games_'+m]||0)>0&&!((d['prs_'+m+'_n']??-1)>si)){d['prs_'+m]=d['rate_'+m];d['prs_'+m+'_n']=si;d['prs_'+m+'_g']=d['games_'+m]}
@@ -2850,6 +2853,7 @@ const NEWS=[
   '🎭 ネタ問題を24問追加',
   '💀 マニアック問題に「ゲキムズ」表示。新コーナー「総力戦 TORMENT」（ゲキムズ5問・1日1回・全問正解で称号）',
   '💡 中級・上級は時間がたつとヒント（選択肢が減る・頭文字）。ヒント後は得点ダウン',
+  '🔍 誰でしょう？のヒント順を毎回シャッフルに。ランキングは仕切り直し',
   '💬 セリフ当てクイズ（ランキングつき）',
   '✍️ 問題を投稿できるように。採用で「✍️問題作成者」の称号',
   '⚔️ 対戦レートのランキングは5戦以上から。格上に勝つと大きく上がります',
@@ -2894,7 +2898,7 @@ function start(fmt){
   clearT();view='play';
   const r=rng(Date.now());
   if(fmt==='who'){const pool=PROF.filter(p=>p.m===mode||(mode==='x'&&p.m==='s'));const fp=pool.filter(p=>!diff||p.d===diff),sel=diff?freshFirst(shuffle(fp,r),p=>'w:'+p.n,seenMap()).slice(0,N):pickMix(fp,p=>'w:'+p.n,N,r,seenMap());
-    run={fmt,mode,diff,qs:sel.map(p=>{const others=shuffle(pool.filter(o=>o.n!==p.n),r).slice(0,3).map(o=>({t:o.n,ok:false}));return {p,q:{q:'誰でしょう？ '+p.h[0],c:[p.n],d:p.d,cat:'誰でしょう'},c:shuffle([{t:p.n,ok:true},...others],r)}}),i:0,score:0,log:[]};
+    run={fmt,mode,diff,qs:sel.map(p0=>{const p={...p0,h:shuffle(p0.h,r)};const others=shuffle(pool.filter(o=>o.n!==p.n),r).slice(0,3).map(o=>({t:o.n,ok:false}));return {p,q:{q:'誰でしょう？ '+p.h[0],c:[p.n],d:p.d,cat:'誰でしょう'},c:shuffle([{t:p.n,ok:true},...others],r)}}),i:0,score:0,log:[]};
     if(!run.qs.length){home();return}next();return}
   if(fmt==='serif'){const pool=Q.filter(q=>q.cat==='セリフ'&&(q.mode===mode||(mode==='x'&&q.mode==='s')));
     const fp=pool.filter(q=>!diff||q.d===diff),sel=diff?freshFirst(shuffle(fp,r),q=>q.id,seenMap()).slice(0,N):pickMix(fp,q=>q.id,N,r,seenMap());
@@ -3121,7 +3125,7 @@ function mixIds(m,n,r,d,sm){sm=sm||{};
     if(id)out.push(id)}
   return out}
 function bItem(g){const id=String(g.ids[g.qi]||''),k=bKind(id),r=rng(g.seed+g.qi*7919);
-  if(k==='who'){const p=PROF.find(o=>o.n===id.slice(2));if(!p)return null;const pool=whoPool(g.mode==='x'?'x':'s').filter(o=>o.n!==p.n);
+  if(k==='who'){const p0=PROF.find(o=>o.n===id.slice(2));if(!p0)return null;const p={...p0,h:shuffle(p0.h,rng(g.seed+g.qi*104729))};const pool=whoPool(g.mode==='x'?'x':'s').filter(o=>o.n!==p.n);
     return {k,p,q:{q:'この生徒は誰？',c:[p.n],d:p.d,cat:'誰でしょう？'},c:shuffle([{t:p.n,ok:true},...shuffle(pool,r).slice(0,3).map(o=>({t:o.n,ok:false}))],r)}}
   const q=BYID[k==='type'?id.slice(2):id];if(!q)return null;
   return {k,q,c:shuffle(q.c.map((t,i)=>({t,ok:i===0})),r)}}
