@@ -140,6 +140,8 @@ ol.rank li.me{background:var(--blue2);border-radius:10px;padding-inline:6px}
 .ch.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
 .ch.ng{border-color:var(--ng);background:color-mix(in srgb,var(--ng) 12%,var(--card))}
 .ch:disabled{cursor:default}
+.ch.elim{opacity:.35;text-decoration:line-through}
+.qhint{margin:6px 0 0;font-weight:800;color:var(--pink);font-size:15px}
 .buzz{margin-top:18px;display:grid;gap:12px}
 .bigbtn{border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:900;font-size:24px;padding:18px;min-height:64px;box-shadow:0 6px 0 color-mix(in srgb,var(--pink) 60%,#000)}
 .bigbtn:active{transform:translateY(4px);box-shadow:0 2px 0 color-mix(in srgb,var(--pink) 60%,#000)}
@@ -2513,6 +2515,11 @@ const stars=d=>'★'.repeat(d)+'☆'.repeat(3-d);
 const badge=d=>`<span class="badge d${d}">${stars(d)} ${DL[d]}・${BASE[d]}点</span>`;
 const BYID=Object.fromEntries(Q.map(q=>[q.id,q]));
 const N=10, TCH=15, TTY=15;
+/* 難しい問題は時間がたつとヒント（4択：誤答を消す／入力：頭文字） */
+const ELIM_AT={3:[6,10],2:[9]},HPEN=[1,.85,.7];
+const elimN=(d,el)=>(ELIM_AT[d]||[]).filter(s=>el>=s).length;
+function applyElim(c,n){let k=0;app.querySelectorAll('.ch').forEach((b,j)=>{if(!c[j].ok&&k<n){k++;if(!b.classList.contains('elim')){b.classList.add('elim');b.disabled=true}}});const h=$('#qh');if(h)h.textContent=n?`💡ヒント：選択肢を${n}つ消しました（得点×${HPEN[n]}）`:''}
+const headHint=a=>`💡ヒント：頭文字は「${[...a][0]}」（${[...a].length}文字・得点×0.7）`;
 const KINDS=[['choice','選択式'],['type','早押し入力'],['who','誰でしょう'],['serif','セリフ当て'],['rate','対戦レート']];
 const SHARE_URL='https://aster-kivotos.github.io/kivotos-quiz/';
 const FMTL={choice:'選択式',type:'早押し入力',who:'誰でしょう',serif:'セリフ当て'};
@@ -2787,6 +2794,7 @@ const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new E
 const NEWS=[
  ['2026-12-02',[
   '📚 問題を大幅に追加（全2285問）。ストーリー・イベント・スキル・声優・固有武器など。',
+  '💡 中級・上級は時間がたつとヒント（選択肢が減る・頭文字）。ヒント後は得点ダウン',
   '💬 セリフ当てクイズ（ランキングつき）',
   '✍️ 問題を投稿できるように。採用で「✍️問題作成者」の称号',
   '⚔️ 対戦レートのランキングは5戦以上から。格上に勝つと大きく上がります',
@@ -2852,14 +2860,14 @@ function next(){
   $('#quit').onclick=home;
 }
 function showChoice(it){
-  app.innerHTML=header(run.i,run.qs.length,run.score)+`<div class="qcard pop"><div><div class="qno">Q${run.i+1}・${esc(it.q.cat==='セリフ'?'セリフ当て':it.q.cat)}</div>${badge(it.q.d)}<p class="qtext">${esc(it.q.q)}</p></div>${ringSVG()}</div>
+  app.innerHTML=header(run.i,run.qs.length,run.score)+`<div class="qcard pop"><div><div class="qno">Q${run.i+1}・${esc(it.q.cat==='セリフ'?'セリフ当て':it.q.cat)}</div>${badge(it.q.d)}<p class="qtext">${esc(it.q.q)}</p><p class="qhint" id="qh"></p></div>${ringSVG()}</div>
   <div class="choices">${it.c.map((c,i)=>`<button class="ch" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(c.t)}</span></button>`).join('')}</div><div id="fb"></div>`;
-  const t0=performance.now();let done=false;
-  const answer=i=>{if(done)return;done=true;clearT();const el=(performance.now()-t0)/1000;const ok=i>=0&&it.c[i].ok;const pts=ok?ptsFor(it.q.d,(TCH-el)/TCH):0;run.score+=pts;
+  const t0=performance.now();let done=false,ne=0;
+  const answer=i=>{if(done)return;done=true;clearT();const el=(performance.now()-t0)/1000;const ok=i>=0&&it.c[i].ok;const pts=ok?Math.round(ptsFor(it.q.d,(TCH-el)/TCH)*HPEN[ne]):0;run.score+=pts;
     app.querySelectorAll('.ch').forEach((b,j)=>{b.disabled=true;if(it.c[j].ok)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
     run.log.push({q:it.q,ok,k:it.q.id});feedback(ok,pts,it.q.c[0],i<0)};
   app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
-  timers.push(setInterval(()=>{const el=(performance.now()-t0)/1000;setRing(1-el/TCH,TCH-el);if(el>=TCH)answer(-1)},100));
+  timers.push(setInterval(()=>{const el=(performance.now()-t0)/1000;setRing(1-el/TCH,TCH-el);const n=elimN(it.q.d,el);if(n>ne&&!done){ne=n;applyElim(it.c,n)}if(el>=TCH)answer(-1)},100));
   setRing(1,TCH);
 }
 function showWho(it){
@@ -2878,19 +2886,19 @@ function showWho(it){
 }
 function showType(it){
   const full=it.q.q;
-  app.innerHTML=header(run.i,run.qs.length,run.score)+`<div class="qcard pop"><div><div class="qno">Q${run.i+1}・${esc(it.q.cat)}・早押し</div>${badge(it.q.d)}<p class="qtext" id="qt"></p></div>${ringSVG()}</div>
+  app.innerHTML=header(run.i,run.qs.length,run.score)+`<div class="qcard pop"><div><div class="qno">Q${run.i+1}・${esc(it.q.cat)}・早押し</div>${badge(it.q.d)}<p class="qtext" id="qt"></p><p class="qhint" id="qh"></p></div>${ringSVG()}</div>
   <div class="buzz" id="bz"><button class="bigbtn" id="push">押す！<small style="font-size:14px;font-weight:700">（スペースキー）</small></button></div><div id="fb"></div>`;
-  let shown=0,buzzed=false,done=false,tb=0;const qt=$('#qt');
+  let shown=0,buzzed=false,done=false,tb=0,hinted=false;const qt=$('#qt');
   const finishQ=(ok,pts,timeout)=>{if(done)return;done=true;clearT();document.onkeydown=null;run.score+=pts;run.log.push({q:it.q,ok,k:'t:'+it.q.id});qt.textContent=full;const bz=$('#bz');if(bz)bz.innerHTML='';feedback(ok,pts,it.q.c[0],timeout)};
   const buzz=()=>{if(buzzed||done)return;buzzed=true;clearT();const frac=shown/full.length;
     $('#bz').innerHTML=`<form class="ansrow" id="af"><input id="ai" autocomplete="off" placeholder="答えを入力（名前だけ・ひらがなOK）" aria-label="答え"><button>回答</button></form>${JHELP}`;
     const ai=$('#ai');ai.focus();tb=performance.now();
-    $('#af').onsubmit=e=>{e.preventDefault();const ok=judge(it.q,ai.value);finishQ(ok,ok?ptsFor(it.q.d,1-frac):0,false)};
+    $('#af').onsubmit=e=>{e.preventDefault();const ok=judge(it.q,ai.value);finishQ(ok,ok?Math.round(ptsFor(it.q.d,1-frac)*(hinted?.7:1)):0,false)};
     timers.push(setInterval(()=>{const el=(performance.now()-tb)/1000;setRing(1-el/TTY,TTY-el);if(el>=TTY)finishQ(false,0,true)},100));setRing(1,TTY)};
   $('#push').onclick=buzz;
   document.onkeydown=e=>{if((e.code==='Space'||e.key===' ')&&!buzzed&&!done){e.preventDefault();buzz()}};
   let waitStart=0;const WAIT=6;
-  timers.push(setInterval(()=>{if(shown<full.length){shown++;qt.textContent=full.slice(0,shown);setRing(1,WAIT)}else{if(!waitStart)waitStart=performance.now();const el=(performance.now()-waitStart)/1000;setRing(1-el/WAIT,WAIT-el);if(el>=WAIT)finishQ(false,0,true)}},110));
+  timers.push(setInterval(()=>{if(shown<full.length){shown++;qt.textContent=full.slice(0,shown);setRing(1,WAIT)}else{if(!waitStart){waitStart=performance.now();if(it.q.d===3&&!buzzed){hinted=true;$('#qh').textContent=headHint(it.q.c[0])}}const el=(performance.now()-waitStart)/1000;setRing(1-el/WAIT,WAIT-el);if(el>=WAIT)finishQ(false,0,true)}},110));
 }
 function feedback(ok,pts,correct,timeout){
   const last=run.i===run.qs.length-1;
@@ -3086,7 +3094,7 @@ function battleRender(){
   else if(g.ph==='end'){const w=ps[0];const gw=g.goal&&w&&(Number(w.presence.score)||0)>=g.goal;main=`<div class="result pop"><p style="margin:0;font-weight:800;color:var(--mute)">対戦終了${gw?`（${g.goal}点に到達）`:''}</p><div class="big" style="font-size:clamp(36px,7vw,60px)">${w?av(w.presence.icon,w.presence.uid)+esc(w.presence.nick):''}</div><p style="font-size:18px;font-weight:800">の優勝！</p><p>あなたのスコア：<b>${B.score}</b> 点</p><p id="rmsg" style="font-weight:800;color:var(--pink)">${esc(B.rateMsg||'レートを計算中…')}</p>${B.host?cfgUI()+'<div class="row" style="justify-content:center"><button class="btn pri" id="st">この設定でもう一戦</button></div>':'<p class="note">ホストが次の対戦を始めるのを待っています</p>'}</div>`}
   else{const it=bItem(g);if(!it){main='<p class="empty">問題を読み込めませんでした。</p>'}else{
     const {q,c,k}=it;
-    main=`<div class="qtop"><span class="pill">${g.qi+1} / ${g.ids.length}</span>${g.goal?`<span class="pill">目標 ${g.goal}点</span>`:''}<span class="score">${B.score}<small style="font-size:14px"> 点</small></span></div><div class="qcard pop"><div><div class="qno">Q${g.qi+1}・${esc(q.cat==='セリフ'?'セリフ当て':q.cat)}${k==='type'?'・早押し入力':''}</div>${badge(q.d)}<p class="qtext" id="qt">${k==='type'?'':esc(q.q)}</p>${k==='who'?'<ul class="hints" id="hl"></ul>':''}</div>${ringSVG()}</div>
+    main=`<div class="qtop"><span class="pill">${g.qi+1} / ${g.ids.length}</span>${g.goal?`<span class="pill">目標 ${g.goal}点</span>`:''}<span class="score">${B.score}<small style="font-size:14px"> 点</small></span></div><div class="qcard pop"><div><div class="qno">Q${g.qi+1}・${esc(q.cat==='セリフ'?'セリフ当て':q.cat)}${k==='type'?'・早押し入力':''}</div>${badge(q.d)}<p class="qtext" id="qt">${k==='type'?'':esc(q.q)}</p><p class="qhint" id="qh"></p>${k==='who'?'<ul class="hints" id="hl"></ul>':''}</div>${ringSVG()}</div>
     ${k==='type'?`<div class="buzz" id="bz"><form class="ansrow" id="af"><input id="ai" autocomplete="off" placeholder="答えを入力（名前だけ・ひらがなOK）" aria-label="答え"><button>回答</button></form>${JHELP}</div>`:`<div class="choices">${c.map((x,i)=>`<button class="ch" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(x.t)}</span></button>`).join('')}</div>`}<div id="fb"></div>`;
     B.cur={...it,g};const sid=String(g.ids[g.qi]).replace(/^t:/,'');if(B.markedKey!==g.ep+':'+g.qi){B.markedKey=g.ep+':'+g.qi;markSeen(sid)}}}
   app.innerHTML=`<div class="bgrid"><div>${main}</div><div class="bside">${side}</div></div>`;
@@ -3109,15 +3117,15 @@ function battleQ(g){
   const waitMsg='<div class="fb">回答しました。ほかの先生を待っています…</div>';
   if(mine){mark();lock();$('#fb').innerHTML=waitMsg}
   const t0=B.qT0&&B.qKey===g.ep+':'+g.qi?B.qT0:performance.now();B.qT0=t0;B.qKey=g.ep+':'+g.qi;
-  const done=()=>B&&B.myA&&B.myA.q===g.qi&&B.myA.ep===g.ep;
+  const done=()=>B&&B.myA&&B.myA.q===g.qi&&B.myA.ep===g.ep;const tHint=k==='type'?q.q.length*0.11+4:1e9;
   const submit=(ok,pts,i)=>{if(!B||done())return;const el=Math.round((performance.now()-t0))/1000;B.score+=pts;B.myA={q:g.qi,ep:g.ep,i,ok,pts,el};B.named.presence({score:B.score,a:{q:g.qi,ep:g.ep,ok,el,u:uid||''}}).catch(()=>{});
     app.querySelectorAll('.ch').forEach((b,j)=>{b.disabled=true;if(j===i)b.style.borderColor='var(--blue)'});lock();$('#fb').innerHTML=waitMsg};
-  const tick=()=>{const el=(performance.now()-t0)/1000;setRing(1-el/LIM,LIM-el);drawText(el);if(k==='who')drawHints(hintsAt(el));if(el>=LIM&&!done())submit(false,0,-1)};
+  const tick=()=>{const el=(performance.now()-t0)/1000;setRing(1-el/LIM,LIM-el);drawText(el);if(!done()){if(k==='choice'){const n=elimN(q.d,el);if(n)applyElim(c,n)}else if(k==='type'&&q.d===3&&el>=tHint){const h=$('#qh');if(h&&!h.textContent)h.textContent=headHint(q.c[0])}}if(k==='who')drawHints(hintsAt(el));if(el>=LIM&&!done())submit(false,0,-1)};
   tick();timers.push(setInterval(tick,100));
   if(mine)return;
-  if(k==='type'){const ai=$('#ai');if(ai)ai.focus();$('#af').onsubmit=e=>{e.preventDefault();const v=$('#ai').value;if(!norm(v))return;const el=(performance.now()-t0)/1000;const ok=judge(q,v);submit(ok,ok?ptsFor(q.d,Math.max(0,LIM-el)/LIM):0,-1)};return}
+  if(k==='type'){const ai=$('#ai');if(ai)ai.focus();$('#af').onsubmit=e=>{e.preventDefault();const v=$('#ai').value;if(!norm(v))return;const el=(performance.now()-t0)/1000;const ok=judge(q,v);submit(ok,ok?Math.round(ptsFor(q.d,Math.max(0,LIM-el)/LIM)*(q.d===3&&el>=tHint?.7:1)):0,-1)};return}
   app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const el=(performance.now()-t0)/1000;const ok=c[i].ok;
-    const pts=!ok?-Math.round(BASE[q.d]/4):k==='who'?Math.round(ptsFor(q.d,(H-hintsAt(el))/Math.max(1,H-1))*(0.8+0.2*Math.max(0,LIM-el)/LIM)):ptsFor(q.d,Math.max(0,LIM-el)/LIM);submit(ok,pts,i)});
+    const pts=!ok?-Math.round(BASE[q.d]/4):k==='who'?Math.round(ptsFor(q.d,(H-hintsAt(el))/Math.max(1,H-1))*(0.8+0.2*Math.max(0,LIM-el)/LIM)):Math.round(ptsFor(q.d,Math.max(0,LIM-el)/LIM)*HPEN[elimN(q.d,el)]);submit(ok,pts,i)});
 }
 
 setMode(mode);boot();
