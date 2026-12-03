@@ -42,6 +42,24 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == 'Kq0EnvY7QlfhNVBJ9jhSaLgXpLX2';
     }
+    // Bug reports / questions / requests: anyone signed in can send (1 per 2 minutes per user); only the admin can read
+    match /reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['by', 'slot', 'kind', 'msg', 'info', 'nick', 'at', 'status', 'i0', 'i1'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.slot is int
+        && request.resource.data.slot >= math.floor(request.time.toMillis() / 120000) - 2
+        && request.resource.data.slot <= math.floor(request.time.toMillis() / 120000) + 2
+        && id == request.auth.uid + '_' + string(request.resource.data.slot)
+        && request.resource.data.kind in ['bug', 'ask', 'idea']
+        && request.resource.data.status == 'new'
+        && request.resource.data.msg is string && request.resource.data.msg.size() >= 1 && request.resource.data.msg.size() <= 1000
+        && request.resource.data.info is string && request.resource.data.info.size() <= 3000
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 16
+        && request.resource.data.get('i0', '') is string && request.resource.data.get('i0', '').size() < 400000
+        && request.resource.data.get('i1', '') is string && request.resource.data.get('i1', '').size() < 400000;
+      allow read, update, delete: if request.auth != null && request.auth.uid == 'Kq0EnvY7QlfhNVBJ9jhSaLgXpLX2';
+    }
     match /{document=**} {
       allow read, write: if false;
     }

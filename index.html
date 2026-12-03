@@ -80,6 +80,7 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:
 .play.pk .ic{background:var(--pink2);color:var(--pink)}
 .play.tm{background:linear-gradient(135deg,#1e1030,#3b0f2e);border-color:#7c3aed;color:#fff}.play.tm .ic{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}.play.tm span{color:#e9d5ff}.play.tm .go{color:#f9a8d4}
 .mmtoast{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;max-width:min(360px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--card);border:2px solid var(--pink);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(15,33,64,.18);font-size:14px;font-weight:700;animation:pop .25s}
+.rptm{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.5);display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:auto}.rptb{width:min(560px,100%);margin:auto 0;box-sizing:border-box}#rptk .btn[aria-pressed=true]{background:var(--pink);color:#fff;border-color:var(--pink)}.rptp{display:flex;gap:6px;flex-wrap:wrap}.rptp img{max-height:110px;border-radius:8px;border:1px solid var(--line)}.rptinfo{white-space:pre-wrap;word-break:break-all;font-size:11px;margin:6px 0 0}.rpti img{display:block;max-width:100%;max-height:70vh;width:auto;border-radius:8px;border:1px solid var(--line);margin-top:6px}.rpti.done{opacity:.55}
 .mmtoast span{flex:1 1 180px}.mmtoast .btn{min-height:36px;padding:4px 14px}.mmtoast .mmx{border:0;background:none;font-size:20px;line-height:1;color:var(--mute);cursor:pointer;padding:4px}.mmtoast .mmoff{border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
 .isteps{margin:6px 0 8px;padding-left:1.4em;font-size:17px;line-height:2}.ishare{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--blue2);color:var(--blue);font-weight:900}
 /* ホーム画面から開いたとき（アプリ表示）：ノッチを避け、共有ボタンなどを控えめに */
@@ -219,7 +220,7 @@ footer{color:var(--mute);font-size:12px;margin-top:28px;text-align:center}
   <section class="panel" id="instpanel" hidden style="margin-bottom:18px"></section>
   <section class="panel" id="shpanel" hidden style="margin-bottom:18px"><h2>このクイズを友だちに教える</h2><div id="shbody"></div></section>
   <main id="app"></main>
-  <footer><nav style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:6px"><a href="students/">生徒プロフィール一覧</a><a href="modes/serif.html">セリフ当て</a><a href="modes/liar.html">ウソつき探し</a><a href="modes/rensou.html">連想ゲーム</a><a href="modes/who.html">誰でしょう？</a><a href="modes/torment.html">総力戦TORMENT</a><a href="modes/battle.html">オンライン対戦</a></nav>非公式ファン作品です。ゲームの画像・ロゴ・音楽は使用していません。問題の内容は日本版を基準にしています。</footer>
+  <footer><nav style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:6px"><a href="students/">生徒プロフィール一覧</a><a href="modes/serif.html">セリフ当て</a><a href="modes/liar.html">ウソつき探し</a><a href="modes/rensou.html">連想ゲーム</a><a href="modes/who.html">誰でしょう？</a><a href="modes/torment.html">総力戦TORMENT</a><a href="modes/battle.html">オンライン対戦</a><a href="#" id="rptlink">📮 不具合報告・お問い合わせ</a></nav>非公式ファン作品です。ゲームの画像・ロゴ・音楽は使用していません。問題の内容は日本版を基準にしています。</footer>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -3054,6 +3055,63 @@ function finishTorment(){clearT();document.onkeydown=null;view='result';
 function shareUI(text,url){const u=url||SHARE_URL,full=text+' '+u;
   return `<div class="share"><div class="url"><input readonly value="${esc(u)}" aria-label="共有リンク" class="shurl"><button class="btn pri shcopy" data-t="${esc(full)}">コピー</button></div>
   <div class="sns"><a class="x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(u)}" target="_blank" rel="noopener">Xでシェア</a><a class="line" href="https://line.me/R/share?text=${encodeURIComponent(full)}" target="_blank" rel="noopener">LINEで送る</a></div><p class="note shmsg" style="margin:0"></p></div>`}
+/* ===== 不具合報告（メッセージ＋スクショ2枚まで。Firestore reports/ に保存、管理者だけが読める） ===== */
+const RPT_SLOT=120000,RPT_K=[['bug','🐞 不具合'],['ask','❓ 問い合わせ'],['idea','💡 要望・アイデア']],RPT_H={bug:'「どの画面で・何をしたら・どうなったか」を書いてください。スクショは2枚まで添付できます（自動で小さくして送ります）。',ask:'聞きたいことを書いてください。返信はできないため、答えはお知らせやサイトの更新でお伝えします。',idea:'追加してほしいモードや問題、直してほしいところなど、なんでもどうぞ！'},RPT_L={bug:'🐞 不具合',ask:'❓ 問い合わせ',idea:'💡 要望'};
+function rptInfo(){const o={view:typeof view!=='undefined'?view:'',t:new Date().toString().slice(0,40)};
+  try{const it=run&&run.qs&&run.qs[run.i];if(it&&view!=='home'){const q=it.q||{};o.q=((q.id||'')+' '+(it.p?'['+(it.p.kw?'連想':'誰')+':'+it.p.n+'] ':'')+String(q.q||'')).slice(0,160);o.run=`${run.fmt||''}/${run.mode||''}/${run.diff||'-'} ${run.i+1}/${run.qs.length}`}}catch(e){}
+  try{if(typeof B!=='undefined'&&B&&view==='battle')o.battle=String(B.code||'')+(B.host?' host':'')}catch(e){}
+  try{o.net=room&&room.status?room.status():'none'}catch(e){}
+  o.mode=typeof mode!=='undefined'?mode:'';o.url=location.href.slice(0,160);o.ua=navigator.userAgent.slice(0,260);
+  o.scr=screen.width+'x'+screen.height+'@'+(devicePixelRatio||1)+' vp '+innerWidth+'x'+innerHeight;
+  try{o.app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+  o.sw=navigator.serviceWorker&&navigator.serviceWorker.controller?'on':'off';o.online=navigator.onLine;o.db=typeof dbState!=='undefined'?dbState:'';
+  return JSON.stringify(o,null,1).slice(0,2900)}
+function shrinkImg(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight,s=Math.min(1,1280/Math.max(w,h)),out='';
+    for(let k=0;k<7;k++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+      out=c.toDataURL('image/jpeg',k<2?0.72:0.55);if(out.length<380000)break;s*=0.75}
+    URL.revokeObjectURL(url);out.length<380000?res(out):rej(Error('big'))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej(Error('load'))};img.src=url})}
+function openReport(ev){if(ev&&ev.preventDefault)ev.preventDefault();if($('#rptm'))return;const info=rptInfo();let imgs=[];
+  const el=document.createElement('div');el.id='rptm';el.className='rptm';
+  el.innerHTML=`<div class="panel rptb" role="dialog" aria-modal="true" aria-label="お問い合わせ"><h2 style="margin:0 0 6px">📮 不具合報告・お問い合わせ・要望</h2>
+  <div role="group" aria-label="種類" id="rptk" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">${RPT_K.map(([k,l],i)=>`<button type="button" class="btn" data-k="${k}" aria-pressed="${i===0}" style="min-height:36px;padding:4px 14px">${l}</button>`).join('')}</div>
+  <p class="note" style="margin:0 0 8px" id="rpth"></p>
+  <textarea id="rptt" rows="5" style="width:100%;box-sizing:border-box;font-size:16px" maxlength="1000" placeholder="例：オンライン対戦の2問目で画面が止まった"></textarea>
+  <div class="row" style="gap:8px;align-items:center;justify-content:flex-start;margin:8px 0 4px"><label class="btn" style="cursor:pointer;display:inline-flex;align-items:center">📷 スクショを選ぶ<input type="file" id="rptf" accept="image/*" multiple hidden></label><span class="note" id="rptn" style="margin:0"></span></div>
+  <div class="rptp" id="rptp"></div>
+  <details class="note"><summary>一緒に自動で送る情報（いまの画面・問題・端末）</summary><pre class="rptinfo">${esc(info)}</pre></details>
+  <div class="row" style="margin-top:10px"><button class="btn" id="rptc">閉じる</button><button class="btn pri" id="rpts">送信する</button></div><p class="note" id="rptmsg" style="margin:6px 0 0"></p></div>`;
+  document.body.appendChild(el);let kind='bug';const setK=k=>{kind=k;el.querySelectorAll('#rptk [data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('#rpth').textContent=RPT_H[k];$('#rptt').placeholder=k==='bug'?'例：オンライン対戦の2問目で画面が止まった':k==='ask'?'例：ランキングはいつリセットされますか？':'例：◯◯の問題をもっと増やしてほしい'};el.querySelectorAll('#rptk [data-k]').forEach(b=>b.onclick=()=>setK(b.dataset.k));setK('bug');const close=()=>{el.remove();removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')close()};addEventListener('keydown',kd);
+  el.onclick=e=>{if(e.target===el)close()};$('#rptc').onclick=close;setTimeout(()=>{try{$('#rptt').focus()}catch(e){}},50);
+  const drawP=()=>{$('#rptp').innerHTML=imgs.map((s,i)=>`<span style="position:relative"><img src="${s}" alt="スクショ${i+1}"><button class="btn" data-rm="${i}" style="position:absolute;top:2px;right:2px;min-height:0;padding:0 8px">×</button></span>`).join('');
+    $('#rptn').textContent=imgs.length?`${imgs.length}/2枚`:'';$('#rptp').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.rm,1);drawP()})};
+  $('#rptf').onchange=async e=>{const fs=[...e.target.files].slice(0,2-imgs.length);e.target.value='';$('#rptn').textContent='読み込み中…';
+    for(const f of fs){try{imgs.push(await shrinkImg(f))}catch(err){$('#rptmsg').textContent='画像を読み込めませんでした（別の画像で試してください）'}}drawP()};
+  $('#rpts').onclick=async()=>{const msg=$('#rptt').value.trim(),m=$('#rptmsg'),b=$('#rpts');
+    if(!msg){m.textContent='内容を書いてください';return}
+    const last=store.get('rptLast',0);if(Date.now()-last<RPT_SLOT){m.textContent='連続送信はできません。2分ほど待ってから送ってください。';return}
+    if(!db||!uid){m.textContent='サーバーに接続できないため送れませんでした。通信を確認して、少し待ってからもう一度お試しください。';return}
+    b.disabled=true;m.textContent='送信中…';const slot=Math.floor(Date.now()/RPT_SLOT);
+    const d={by:uid,slot,kind,msg:msg.slice(0,1000),info,nick:String(nick||'先生').slice(0,16),at:Date.now(),status:'new'};imgs.forEach((s,i)=>d['i'+i]=s);
+    try{await withTO(db.doc('reports/'+uid+'_'+slot).set(d),25000);store.set('rptLast',Date.now());
+      el.querySelector('.rptb').innerHTML='<h2 style="margin:0 0 6px">📮 送信しました</h2><p>ありがとうございます！届いた内容は管理人が確認します。</p><div class="row"><button class="btn pri" id="rptc2">閉じる</button></div>';$('#rptc2').onclick=close}
+    catch(e){b.disabled=false;m.textContent=(e&&e.http===403)?'送信できませんでした（連続送信か、画像が大きすぎる可能性）。2分ほど待って、画像を減らして再送してください。':'送信できませんでした（通信エラー）。少し待ってからもう一度お試しください。'}}}
+async function reportsView(){if(!isAdmin())return home();clearT();leaveBattle();view='reports';
+  app.innerHTML=`<section class="panel"><h2>📬 届いた報告・問い合わせ</h2><p class="note" id="rpmsg">読み込み中…</p><div class="row" style="justify-content:flex-start;gap:8px"><button class="btn" id="rpb">もどる</button><button class="btn" id="rpr">再読み込み</button><label class="note" style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="rpall">対応済みも表示</label></div><div id="rpl"></div></section>`;
+  $('#rpb').onclick=home;$('#rpr').onclick=reportsView;let all=[];
+  const draw=()=>{const sh=$('#rpall').checked?all:all.filter(x=>x.status!=='done');const nw=all.filter(x=>x.status!=='done').length;
+    $('#rpmsg').textContent=`未対応 ${nw}件・全部で ${all.length}件`;
+    $('#rpl').innerHTML=sh.map(x=>`<div class="panel rpti ${x.status==='done'?'done':''}" data-id="${esc(x.id)}" style="margin-top:10px"><p class="note" style="margin:0"><b>${RPT_L[x.kind]||'🐞 不具合'}</b>・${esc(x.nick||'?')}（${esc(String(x.by||'').slice(0,6))}…）・${fmtJ(x.at||0)}${x.status==='done'?'・✅対応済み':''}</p>
+      <p style="white-space:pre-wrap;margin:6px 0;-webkit-user-select:text;user-select:text">${esc(x.msg||'')}</p>${[x.i0,x.i1].filter(s=>typeof s==='string'&&s.startsWith('data:image/')).map(s=>`<img src="${s}" alt="スクショ">`).join('')}
+      <details class="note"><summary>自動情報</summary><pre class="rptinfo" style="-webkit-user-select:text;user-select:text">${esc(x.info||'')}</pre></details>
+      <div class="row" style="justify-content:flex-start;gap:8px"><button class="btn" data-dn>${x.status==='done'?'未対応に戻す':'✅ 対応済みにする'}</button><button class="btn" data-del>🗑 削除</button></div><p class="note" data-m style="margin:0"></p></div>`).join('')||'<p class="note">まだ報告はありません。</p>';
+    $('#rpl').querySelectorAll('.rpti').forEach(el=>{const x=all.find(a=>a.id===el.dataset.id),msg=el.querySelector('[data-m]');
+      el.querySelector('[data-dn]').onclick=async()=>{msg.textContent='保存中…';try{const {id,...rest}=x;rest.status=x.status==='done'?'new':'done';await withTO(db.doc('reports/'+id).set(rest),15000);x.status=rest.status;draw()}catch(e){msg.textContent='保存できませんでした：'+(e.message||e)}};
+      el.querySelector('[data-del]').onclick=async()=>{if(el.dataset.c!=='1'){el.dataset.c='1';msg.textContent='もう一度押すと削除します';return}msg.textContent='削除中…';try{await withTO(db.doc('reports/'+x.id).delete(),15000);all=all.filter(a=>a!==x);draw()}catch(e){msg.textContent='削除できませんでした：'+(e.message||e)}}})};
+  $('#rpall').onchange=draw;
+  try{all=(await withTO(db.collection('reports').list(),20000)).map(x=>({id:x.id,...x.data()})).sort((a,b)=>(b.at||0)-(a.at||0))}catch(e){$('#rpmsg').textContent='読み込めませんでした（Firestore のルールに reports を追加したか確認してください）：'+(e.message||e);return}
+  draw()}
 function wireShare(root){root.querySelectorAll('.shcopy').forEach(b=>b.onclick=async()=>{const m=b.closest('.share').querySelector('.shmsg');
   try{await navigator.clipboard.writeText(b.dataset.t);m.textContent='コピーしました！'}catch(e){const i=b.closest('.share').querySelector('.shurl');i.focus();i.select();m.textContent='コピーできなかったので、選択されたリンクを長押し（Ctrl+C）でコピーしてください。'}})}
 let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
@@ -3171,7 +3229,7 @@ async function reviewView(){if(!isAdmin())return home();clearT();leaveBattle();v
     el.querySelector('[data-rj]').onclick=async()=>{msg.textContent='保存中…';try{await withTO(db.doc('subs/'+id).set({...s,status:'rejected'}),12000);msg.textContent='却下しました';el.style.opacity=.5}catch(e){msg.textContent='失敗：'+(e.message||e)}}});
   $('#rvl').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await withTO(db.doc('uq/'+b.dataset.del).delete(),12000);b.parentNode.remove();const i=Q.findIndex(q=>q.id==='u_'+b.dataset.del);if(i>=0)Q.splice(i,1)}catch(e){b.disabled=false;b.textContent='削除失敗'}})}
 const rtitle=(id,ctx)=>{const t=id&&pickTitle(id,ctx);return (id&&CREATOR.includes(id)?`<small class="rtl rcr" title="キヴォトス検定の製作者">🛠️製作者</small>`:'')+(t?`<small class="rtl" title="${esc(t.desc)}">${t.ic}${esc(t.name)}</small>`:'')};
-function drawTsel(){const gr=$('#gorev');if(gr)gr.hidden=!isAdmin();const el=$('#tsel');if(!el)return;const own=uid?ownedTitles(uid):[];
+function drawTsel(){const gr=$('#gorev');if(gr)gr.hidden=!isAdmin();const gp=$('#gorpt');if(gp)gp.hidden=!isAdmin();const el=$('#tsel');if(!el)return;const own=uid?ownedTitles(uid):[];
   if(!own.length){el.innerHTML=`<span style="font-weight:800">称号</span><span class="note" style="margin:0">まだ持っていません。ソロの各モードで3位以内、対戦レートのシーズン10位以内、または総力戦TORMENTの全問正解でもらえます。</span>`;return}
   el.innerHTML=`<label for="tsl" style="font-weight:800">称号</label><select id="tsl"><option value="auto">おまかせ（いちばん良いもの）</option>${own.map(o=>`<option value="${esc(o.key)}"${o.key===myTtl?' selected':''}>${o.ic}${esc(o.name)}（${esc(o.desc)}）</option>`).join('')}<option value="none"${myTtl==='none'?' selected':''}>表示しない</option></select><span class="note" style="margin:0;flex-basis:100%">持っている称号：${own.length}個。順位が下がると、その称号はなくなります。</span>`;
   $('#tsl').onchange=e=>{myTtl=e.target.value;store.set('ttl',myTtl);saveProfNow();refreshRank()}}
@@ -3258,7 +3316,7 @@ function home(){
       <button class="play" data-go="battle"><span class="ic">VS</span><span><b>オンライン対戦</b><span>マッチングで自動対戦、またはルームで友だちと。勝つとレートが上がる</span></span><span class="go">›</span></button>
       <label class="note" style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" id="mmn"${store.get('mmNotify',true)?' checked':''}> 🔔 対戦相手を待っている人がいたら通知する（クイズ中も画面の右下に小さく出ます）</label>
       <p class="online" id="online" ${room?'':'hidden'}></p>
-      <div class="row" style="justify-content:flex-start;gap:8px;margin:4px 0 0"><button class="btn" id="gosub">✍️ 問題を投稿する</button><button class="btn" id="gorev" hidden>🛠️ 投稿の審査</button></div>
+      <div class="row" style="justify-content:flex-start;gap:8px;margin:4px 0 0"><button class="btn" id="gosub">✍️ 問題を投稿する</button><button class="btn" id="gorpt0">📮 不具合報告・お問い合わせ・要望</button><button class="btn" id="gorev" hidden>🛠️ 投稿の審査</button><button class="btn" id="gorpt" hidden>📬 届いた報告・問い合わせ</button></div>
       <p class="note" id="total" hidden></p>
       <p class="note">収録問題：ネタバレなし ${Q.filter(q=>q.mode==='s').length}問／ネタバレあり ${Q.filter(q=>q.mode==='x').length}問</p>
     </div>
@@ -3277,7 +3335,7 @@ function home(){
   $('#nick').oninput=e=>{nick=e.target.value.trim();store.set('nick',nick)};
   $('#mmn').onchange=e=>{store.set('mmNotify',e.target.checked);mmDismiss='';updateMmToast()};
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(!nick){nick='先生'+Math.floor(Math.random()*900+100);store.set('nick',nick)}g==='battle'?lobby():g==='torment'?startTorment():start(g)});
-  $('#gosub').onclick=submitView;$('#gorev').onclick=reviewView;
+  $('#gosub').onclick=submitView;$('#gorev').onclick=reviewView;$('#gorpt').onclick=reportsView;$('#gorpt0').onclick=openReport;
   refreshRank();updateOnline();
 }
 function updateTotal(){const el=$('#total');if(!el)return;if(dbState!=='ok'||!scores.length){el.hidden=true;return}el.hidden=false;el.innerHTML=`これまでに遊んでくれた先生：<b>${scores.length}</b>人`}
@@ -3344,6 +3402,7 @@ const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new E
 /* お知らせ：日付ごと。今日（日本時間）の分、なければ最新日を開いて表示し、それ以外は折りたたむ */
 const NEWS=[
  ['2026-12-03',[
+  '📮 不具合報告・お問い合わせ・要望をサイトから送れるように（スクショ添付OK・ホームと一番下のリンクから）',
   '📚 問題を200問追加（ネットミーム・性能・スキルなど）。上級の選択肢は似た生徒どうしで紛らわしく',
   '🔗 解いた問題をシェアできるように（答えは伏せて出題）',
   '🔍 誰でしょう？のヒント1は必ず1人に絞れるものに。上級は小ネタヒント中心（ランキングは仕切り直し）',
@@ -3754,10 +3813,11 @@ function battleQ(g){
     const pts=!ok?-Math.round(BASE[q.d]/4):k==='who'?Math.round(ptsFor(q.d,(H-hintsAt(el))/Math.max(1,H-1))*(0.8+0.2*Math.max(0,LIM-el)/LIM)):Math.round(ptsFor(q.d,Math.max(0,LIM-el)/LIM)*HPEN[elimN(q.d,el,q)]);submit(ok,pts,i)});
 }
 
-setMode(mode);boot();
+setMode(mode);boot();{const rl=document.getElementById('rptlink');if(rl)rl.onclick=openReport}
 /* 共有リンクの ?go=モード で、そのモードをすぐ開く（?q=<問題ID> はシェアされた1問） */
 try{const go=new URLSearchParams(location.search).get('go')||'';if(go)history.replaceState(null,'',location.pathname);
   const qid=new URLSearchParams(location.search).get('q');if(qid)history.replaceState(null,'',location.pathname);
+  if(go==='report')setTimeout(openReport,300);else if(go==='reports')setTimeout(()=>{if(isAdmin())reportsView()},1500);
   if(qid&&BYID[qid])setTimeout(()=>startShared(qid),200);
   else if(['choice','type','who','serif','liar','rensou','torment','battle'].includes(go)){const b=app.querySelector(`[data-go="${go}"]`);if(b&&!b.disabled)setTimeout(()=>b.click(),200)}}catch(e){}
 }
