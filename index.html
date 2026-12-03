@@ -79,11 +79,14 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:
 .play .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--blue2);color:var(--blue);font-weight:900;font-size:24px}
 .play.pk .ic{background:var(--pink2);color:var(--pink)}
 .play.tm{background:linear-gradient(135deg,#1e1030,#3b0f2e);border-color:#7c3aed;color:#fff}.play.tm .ic{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}.play.tm span{color:#e9d5ff}.play.tm .go{color:#f9a8d4}
+.mmtoast{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:45;max-width:min(360px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--card);border:2px solid var(--pink);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(15,33,64,.18);font-size:14px;font-weight:700;animation:pop .25s}
+.mmtoast span{flex:1 1 180px}.mmtoast .btn{min-height:36px;padding:4px 14px}.mmtoast .mmx{border:0;background:none;font-size:20px;line-height:1;color:var(--mute);cursor:pointer;padding:4px}.mmtoast .mmoff{border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
 .isteps{margin:6px 0 8px;padding-left:1.4em;font-size:17px;line-height:2}.ishare{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--blue2);color:var(--blue);font-weight:900}
 /* ホーム画面から開いたとき（アプリ表示）：ノッチを避け、共有ボタンなどを控えめに */
 html.app body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}html.app .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 html.app{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}html.app .sub::after{content:' ・ アプリ版';color:var(--pink);font-weight:800}
-@media (display-mode: standalone){body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}}
+/* 長押しで文字選択・コピーのメニューが出ないように（入力欄は除く） */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}img{-webkit-user-drag:none}
 .play.tm:disabled{opacity:.6;transform:none;cursor:default}
 .play b{font-size:21px;display:block;line-height:1.2}
 .play span{color:var(--mute);font-size:14px}
@@ -2806,12 +2809,14 @@ const DL={0:'ミックス',1:'初級',2:'中級',3:'上級'},BASE={1:100,2:200,3
 const ptsFor=(d,frac)=>Math.round(BASE[d]*(1+0.5*Math.max(0,Math.min(1,frac))));
 const ICONS=['🦊','🐺','🐰','🐱','🐧','🐻','🍓','🍜','🎮','📚','⭐','💣','🔫','🌸','☕','👑'];
 const stars=d=>'★'.repeat(d)+'☆'.repeat(3-d);
+const SECRET='<span class="badge" style="background:var(--line);color:var(--ink)">❓ 難易度シークレット</span>';/* ウソつき探しは答えるまで難易度を隠す（得点は難易度どおり） */
+const badgeQ=(q,open)=>q.cat==='ウソつき'&&!open?`<span id="bdg">${SECRET}</span>`:`<span id="bdg">${badge(q.d, q.g)}</span>`;
 const badge=(d,g)=>g?`<span class="badge d4" title="長くプレイしている先生向けのマニアック問題">💀 ゲキムズ・${BASE[d]}点</span>`:`<span class="badge d${d}">${stars(d)} ${DL[d]}・${BASE[d]}点</span>`;
 const BYID=Object.fromEntries(Q.map(q=>[q.id,q]));
 const N=10, TCH=15, TTY=15;
 /* 難しい問題は時間がたつとヒント（4択：誤答を消す／入力：頭文字） */
 const ELIM_AT={3:[6,10],2:[9]},HPEN=[1,.85,.7];
-const elimN=(d,el)=>(ELIM_AT[d]||[]).filter(s=>el>=s).length;
+const elimN=(d,el,q)=>q&&q.cat==='ウソつき'?0:(ELIM_AT[d]||[]).filter(s=>el>=s).length;/* ウソつきはヒントの時間で難易度が分かるので出さない */
 function applyElim(c,n){let k=0;app.querySelectorAll('.ch').forEach((b,j)=>{if(!c[j].ok&&k<n){k++;if(!b.classList.contains('elim')){b.classList.add('elim');b.disabled=true}}});const h=$('#qh');if(h)h.textContent=n?`💡ヒント：選択肢を${n}つ消しました（得点×${HPEN[n]}）`:''}
 const headHint=a=>`💡ヒント：頭文字は「${[...a][0]}」（${[...a].length}文字・得点×0.7）`;
 const KINDS=[['choice','選択式'],['type','早押し入力'],['who','誰でしょう'],['serif','セリフ当て'],['liar','ウソつき'],['rensou','連想'],['rate','対戦レート']];
@@ -3051,6 +3056,7 @@ function home(){
       <button class="play pk" data-go="who"><span class="ic">?</span><span><b>誰でしょう？クイズ</b><span>所属・趣味・武器などのヒントから生徒を当てる。少ないヒントで当てるほど高得点</span></span><span class="go">›</span></button>
       ${tmBtn()}
       <button class="play" data-go="battle"><span class="ic">VS</span><span><b>オンライン対戦</b><span>マッチングで自動対戦、またはルームで友だちと。勝つとレートが上がる</span></span><span class="go">›</span></button>
+      <label class="note" style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" id="mmn"${store.get('mmNotify',true)?' checked':''}> 🔔 対戦相手を待っている人がいたら通知する（クイズ中も画面の右下に小さく出ます）</label>
       <p class="online" id="online" ${room?'':'hidden'}></p>
       <div class="row" style="justify-content:flex-start;gap:8px;margin:4px 0 0"><button class="btn" id="gosub">✍️ 問題を投稿する</button><button class="btn" id="gorev" hidden>🛠️ 投稿の審査</button></div>
       <p class="note" id="total" hidden></p>
@@ -3069,6 +3075,7 @@ function home(){
       myImg=d;icon='img';store.set('img',d);store.set('icon','img');home();syncProfile(true)};
     img.onerror=()=>{im.textContent='画像を読み込めませんでした';URL.revokeObjectURL(url)};img.src=url};
   $('#nick').oninput=e=>{nick=e.target.value.trim();store.set('nick',nick)};
+  $('#mmn').onchange=e=>{store.set('mmNotify',e.target.checked);mmDismiss='';updateMmToast()};
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(!nick){nick='先生'+Math.floor(Math.random()*900+100);store.set('nick',nick)}g==='battle'?lobby():g==='torment'?startTorment():start(g)});
   $('#gosub').onclick=submitView;$('#gorev').onclick=reviewView;
   refreshRank();updateOnline();
@@ -3138,6 +3145,7 @@ const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new E
 const NEWS=[
  ['2026-12-03',[
   '🔗 解いた問題をシェアできるように（答えは伏せて出題）',
+  '🔔 対戦相手を待っている人がいると、どの画面でも右下にお知らせ（ホームでオンオフ）',
   '📲 ホーム画面に追加して、アプリのように遊べるように（上の「アプリとして追加」）',
   '🤥 新モード「ウソつき探し」と💭「連想ゲーム」（ランキングつき）',
   '🔔 対戦の早押し入力は、押した人だけが解答。間違えたら他の人が押せます']],
@@ -3219,14 +3227,14 @@ function next(){
   $('#quit').onclick=home;
 }
 function showChoice(it){
-  app.innerHTML=header(run.i,run.qs.length,run.score)+`<div class="qcard pop"><div><div class="qno">Q${run.i+1}・${esc(it.q.cat==='セリフ'?'セリフ当て':it.q.cat)}</div>${badge(it.q.d,it.q.g)}<p class="qtext">${esc(it.q.q)}</p><p class="qhint" id="qh"></p></div>${ringSVG()}</div>
+  app.innerHTML=header(run.i,run.qs.length,run.score)+`<div class="qcard pop"><div><div class="qno">Q${run.i+1}・${esc(it.q.cat==='セリフ'?'セリフ当て':it.q.cat)}</div>${badgeQ(it.q)}<p class="qtext">${esc(it.q.q)}</p><p class="qhint" id="qh"></p></div>${ringSVG()}</div>
   <div class="choices">${it.c.map((c,i)=>`<button class="ch" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(c.t)}</span></button>`).join('')}</div><div id="fb"></div>`;
   const t0=performance.now();let done=false,ne=0;
   const answer=i=>{if(done)return;done=true;clearT();const el=(performance.now()-t0)/1000;const ok=i>=0&&it.c[i].ok;const pts=ok?Math.round(ptsFor(it.q.d,(TCH-el)/TCH)*HPEN[ne]):0;run.score+=pts;
     app.querySelectorAll('.ch').forEach((b,j)=>{b.disabled=true;if(it.c[j].ok)b.classList.add('ok');else if(j===i)b.classList.add('ng')});
-    run.log.push({q:it.q,ok,k:it.q.id});feedback(ok,pts,it.q.c[0],i<0)};
+    run.log.push({q:it.q,ok,k:it.q.id});const bd=$('#bdg');if(bd)bd.outerHTML=badgeQ(it.q,true);feedback(ok,pts,it.q.c[0],i<0)};
   app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
-  timers.push(setInterval(()=>{const el=(performance.now()-t0)/1000;setRing(1-el/TCH,TCH-el);const n=elimN(it.q.d,el);if(n>ne&&!done){ne=n;applyElim(it.c,n)}if(el>=TCH)answer(-1)},100));
+  timers.push(setInterval(()=>{const el=(performance.now()-t0)/1000;setRing(1-el/TCH,TCH-el);const n=elimN(it.q.d,el,it.q);if(n>ne&&!done){ne=n;applyElim(it.c,n)}if(el>=TCH)answer(-1)},100));
   setRing(1,TCH);
 }
 function showWho(it){
@@ -3376,7 +3384,22 @@ setInterval(()=>{if(!room)return;const p=phaseOf(view);if(p!==lastPh){lastPh=p;r
 document.addEventListener('visibilitychange',()=>{if(!room)return;clearTimeout(awayT);
   if(document.hidden)awayT=setTimeout(()=>{room.presence({on:0}).catch(()=>{})},AWAY_MS);
   else room.presence({on:1}).catch(()=>{})});
-function updateOnline(){updateWaitBan();const el=$('#online');if(!el)return;if(!room){el.hidden=true;return}
+/* ===== 対戦待ちの通知：誰かがマッチング待ちになったら、どの画面でも右下に小さく出す（オンオフ可・×で今いる人の分は閉じる） ===== */
+let mmDismiss='';
+function updateMmToast(){let el=document.getElementById('mmtoast');
+  if(!el){el=document.createElement('div');el.id='mmtoast';el.className='mmtoast';el.setAttribute('role','status');el.hidden=true;document.body.appendChild(el)}
+  const off=!store.get('mmNotify',true)||!room||['mm','battle','lobby'].includes(view);
+  const mm=off?[]:room.peers().filter(p=>!p.isMe&&p.presence&&p.presence.mm&&!p.presence.mm.code);
+  const sig=mm.map(p=>p.peer).sort().join(',');
+  if(!mm.length||sig===mmDismiss){el.hidden=true;return}
+  const cnt={s:0,x:0};mm.forEach(p=>cnt[p.presence.mm.mode==='x'?'x':'s']++);const m=cnt.s>=cnt.x?'s':'x';
+  const key=sig+'|'+m;if(el.dataset.k===key&&!el.hidden)return;el.dataset.k=key;
+  el.innerHTML=`<span>⚔️ 対戦相手を待っている先生が <b>${mm.length}人</b>（${m==='x'?'ネタバレあり':'ネタバレなし'}）</span><button class="btn pri" id="mmgo">参加する</button><button class="mmx" id="mmx" aria-label="閉じる">×</button><button class="mmoff" id="mmoff">通知オフ</button>`;el.hidden=false;
+  $('#mmgo').onclick=()=>{el.hidden=true;if(m!==mode)setMode(m);matchmake()};
+  $('#mmx').onclick=()=>{mmDismiss=sig;el.hidden=true};
+  $('#mmoff').onclick=()=>{store.set('mmNotify',false);el.hidden=true;const c=$('#mmn');if(c)c.checked=false}}
+setInterval(updateMmToast,2000);
+function updateOnline(){updateWaitBan();updateMmToast();const el=$('#online');if(!el)return;if(!room){el.hidden=true;return}
   const ps=room.peers(),n=ps.filter(p=>{const q=p.presence||{};return q.on!==0||q.mm||q.host}).length,mm=ps.filter(p=>p.presence&&p.presence.mm&&!p.presence.mm.code),ms=mm.filter(p=>p.presence.mm.mode!=='x').length,mx=mm.length-ms;
   const act=ps.filter(p=>{const q=p.presence||{};return q.on!==0||q.mm||q.host}),pc={};act.forEach(p=>{const q=p.presence||{};if(q.mm&&!q.mm.code)return;const v=PHN[q.v]?q.v:'home';pc[v]=(pc[v]||0)+1});
   const br=Object.keys(PHN).filter(k=>pc[k]).map(k=>`${PHN[k]} <b>${pc[k]}</b>`).join('・');
@@ -3477,7 +3500,7 @@ function battleRender(){
   else if(g.ph==='end'){const w=ps[0];const gw=g.goal&&w&&(Number(w.presence.score)||0)>=g.goal;main=`<div class="result pop"><p style="margin:0;font-weight:800;color:var(--mute)">対戦終了${gw?`（${g.goal}点に到達）`:''}</p><div class="big" style="font-size:clamp(36px,7vw,60px)">${w?av(w.presence.icon,w.presence.uid)+esc(w.presence.nick):''}</div><p style="font-size:18px;font-weight:800">の優勝！</p><p>あなたのスコア：<b>${B.score}</b> 点</p><p id="rmsg" style="font-weight:800;color:var(--pink)">${esc(B.rateMsg||'レートを計算中…')}</p>${B.host?cfgUI()+'<div class="row" style="justify-content:center"><button class="btn pri" id="st">この設定でもう一戦</button></div>':'<p class="note">ホストが次の対戦を始めるのを待っています</p>'}</div>`}
   else{const it=bItem(g);if(!it){main='<p class="empty">問題を読み込めませんでした。</p>'}else{
     const {q,c,k}=it;
-    main=`<div class="qtop"><span class="pill">${g.qi+1} / ${g.ids.length}</span>${g.goal?`<span class="pill">目標 ${g.goal}点</span>`:''}<span class="score">${B.score}<small style="font-size:14px"> 点</small></span></div><div class="qcard pop"><div><div class="qno">Q${g.qi+1}・${esc(q.cat==='セリフ'?'セリフ当て':q.cat)}${k==='type'?'・早押し入力':''}</div>${badge(q.d,q.g)}<p class="qtext" id="qt">${k==='type'?'':esc(q.q)}</p><p class="qhint" id="qh"></p>${k==='who'?'<ul class="hints" id="hl"></ul>':''}</div>${ringSVG()}</div>
+    main=`<div class="qtop"><span class="pill">${g.qi+1} / ${g.ids.length}</span>${g.goal?`<span class="pill">目標 ${g.goal}点</span>`:''}<span class="score">${B.score}<small style="font-size:14px"> 点</small></span></div><div class="qcard pop"><div><div class="qno">Q${g.qi+1}・${esc(q.cat==='セリフ'?'セリフ当て':q.cat)}${k==='type'?'・早押し入力':''}</div>${badgeQ(q,g.ph==='rev'||!!(B.myA&&B.myA.q===g.qi&&B.myA.ep===g.ep))}<p class="qtext" id="qt">${k==='type'?'':esc(q.q)}</p><p class="qhint" id="qh"></p>${k==='who'?'<ul class="hints" id="hl"></ul>':''}</div>${ringSVG()}</div>
     ${k==='type'?`<div class="buzz" id="bz"></div>`:`<div class="choices">${c.map((x,i)=>`<button class="ch" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(x.t)}</span></button>`).join('')}</div>`}<div id="fb"></div>`;
     B.cur={...it,g};const sid=String(g.ids[g.qi]).replace(/^t:/,'');if(B.markedKey!==g.ep+':'+g.qi){B.markedKey=g.ep+':'+g.qi;markSeen(sid)}}}
   app.innerHTML=`<div class="bgrid"><div>${main}</div><div class="bside">${side}</div></div>`;
@@ -3503,7 +3526,7 @@ function battleQ(g){
   const done=()=>B&&B.myA&&B.myA.q===g.qi&&B.myA.ep===g.ep;const tHint=k==='type'?q.q.length*0.11+4:1e9;
   const submit=(ok,pts,i)=>{if(!B||done())return;const el=Math.round((performance.now()-t0))/1000;B.score+=pts;B.myA={q:g.qi,ep:g.ep,i,ok,pts,el};B.named.presence({score:B.score,a:{q:g.qi,ep:g.ep,ok,el,u:uid||''}}).catch(()=>{});
     app.querySelectorAll('.ch').forEach((b,j)=>{b.disabled=true;if(j===i)b.style.borderColor='var(--blue)'});lock();$('#fb').innerHTML=k==='type'&&!ok?'<div class="fb ng">❌ 不正解（または時間切れ）。この問題はもう答えられません</div>':waitMsg};
-  const tick=()=>{const el=(performance.now()-t0)/1000;setRing(1-el/LIM,LIM-el);drawText(el);if(!done()){if(k==='choice'){const n=elimN(q.d,el);if(n)applyElim(c,n)}else if(k==='type'&&q.d===3&&el>=tHint){const h=$('#qh');if(h&&!h.textContent)h.textContent=headHint(q.c[0])}}if(k==='who')drawHints(hintsAt(el));if(k==='type'){drawBz(el);const mb=myBz(),h=holder(el);if(mb&&h&&h.isMe&&!done()){const r=TBZ-(el-mb.el);const t=$('#bzt');if(t)t.textContent=`解答の持ち時間：あと${Math.max(0,Math.ceil(r))}秒`;if(r<=0)submit(false,0,-1);return}}if(el>=LIM&&!done())submit(false,0,-1)};
+  const tick=()=>{const el=(performance.now()-t0)/1000;setRing(1-el/LIM,LIM-el);drawText(el);if(!done()){if(k==='choice'){const n=elimN(q.d,el,q);if(n)applyElim(c,n)}else if(k==='type'&&q.d===3&&el>=tHint){const h=$('#qh');if(h&&!h.textContent)h.textContent=headHint(q.c[0])}}if(k==='who')drawHints(hintsAt(el));if(k==='type'){drawBz(el);const mb=myBz(),h=holder(el);if(mb&&h&&h.isMe&&!done()){const r=TBZ-(el-mb.el);const t=$('#bzt');if(t)t.textContent=`解答の持ち時間：あと${Math.max(0,Math.ceil(r))}秒`;if(r<=0)submit(false,0,-1);return}}if(el>=LIM&&!done())submit(false,0,-1)};
   const isQ=b=>b&&b.q===g.qi&&b.ep===g.ep;
   const myBz=()=>B&&isQ(B.myBz)?B.myBz:null;
   const bzOf=p=>p.isMe?myBz():isQ(p.presence.bz)?p.presence.bz:null;
@@ -3522,7 +3545,7 @@ function battleQ(g){
   if(mine)return;
   if(k==='type')return;
   app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const el=(performance.now()-t0)/1000;const ok=c[i].ok;
-    const pts=!ok?-Math.round(BASE[q.d]/4):k==='who'?Math.round(ptsFor(q.d,(H-hintsAt(el))/Math.max(1,H-1))*(0.8+0.2*Math.max(0,LIM-el)/LIM)):Math.round(ptsFor(q.d,Math.max(0,LIM-el)/LIM)*HPEN[elimN(q.d,el)]);submit(ok,pts,i)});
+    const pts=!ok?-Math.round(BASE[q.d]/4):k==='who'?Math.round(ptsFor(q.d,(H-hintsAt(el))/Math.max(1,H-1))*(0.8+0.2*Math.max(0,LIM-el)/LIM)):Math.round(ptsFor(q.d,Math.max(0,LIM-el)/LIM)*HPEN[elimN(q.d,el,q)]);submit(ok,pts,i)});
 }
 
 setMode(mode);boot();
