@@ -105,6 +105,16 @@ select{font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line
 .cd .fr .pb{margin-top:4px;background:#ff4f8b;color:#fff;border-radius:999px;font-size:clamp(8px,2vw,11px);padding:0 6px}
 .stage-msg{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;font-weight:800;z-index:4}
 .stage-msg .btn{background:rgba(255,255,255,.95);color:#0f2140}
+#sbody{position:absolute;inset:0;z-index:1}
+#stage .rays{position:absolute;left:50%;top:45%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;border-radius:50%;background:repeating-conic-gradient(rgba(255,120,190,.55) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 0,#000 18%,transparent 62%);opacity:0;transform:scale(.4);transition:opacity .4s,transform .6s;pointer-events:none;z-index:0}
+#stage.kt .rays{opacity:1;transform:scale(1);animation:spin 9s linear infinite}
+@keyframes spin{from{rotate:0deg}to{rotate:360deg}}
+#stage.kt .tablet{box-shadow:0 0 90px 24px rgba(255,80,170,.9),inset 0 0 0 10px #4a1d3e}
+#stage.kt .orb{box-shadow:0 0 40px 16px rgba(255,90,170,.95)}
+#stage .flash.big{animation:flash2 1.7s ease-out}
+@keyframes flash2{0%{opacity:0}12%{opacity:.92;background:#fff}30%{opacity:.8;background:#ff5fa2}100%{opacity:0;background:#ff5fa2}}
+#stage.quake #sbody{animation:quake .7s}
+@keyframes quake{10%,50%,90%{transform:translate(-8px,4px)}30%,70%{transform:translate(8px,-4px)}100%{transform:none}}
 #stage.pk{background:radial-gradient(circle at 50% 30%,#7a2a62,#1a0b24 70%);transition:background .4s}
 .tablet.pinksig{box-shadow:0 0 50px 10px rgba(255,90,170,.8),inset 0 0 0 10px #4a1d3e}.tablet.pinksig path.sig{stroke:#ff3f8e}.tablet.pinksig .ttl{color:#d02a74}
 .tablet.shake{animation:shake .5s}
@@ -141,7 +151,7 @@ select{font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line
 </ul></section>
 <p class="note" style="text-align:center;margin-top:18px">非公式ファン作品です。ゲームの画像・ロゴ・音楽は使用していません。<a href="./">クイズに戻る</a></p>
 </main>
-<div id="stage" aria-live="polite"><button class="btn skip" id="skip">スキップ ▶▶</button><div class="flash" id="flash"></div><div id="sbody"></div><div class="stage-msg" id="smsg"></div></div>
+<div id="stage" aria-live="polite"><div class="rays" id="rays"></div><button class="btn skip" id="skip">スキップ ▶▶</button><div class="flash" id="flash"></div><div id="sbody"></div><div class="stage-msg" id="smsg"></div></div>
 <script>
 const POOL={"3": ["陸八魔アル", "和泉元エイミ", "黒舘ハルナ", "阿慈谷ヒフミ", "空崎ヒナ", "小鳥遊ホシノ", "銀鏡イオリ", "小塗マキ", "美甘ネル", "獅子堂イズミ", "砂狼シロコ", "春原シュン", "乙花スミレ", "剣先ツルギ", "猫塚ヒビキ", "角楯カリン", "薬子サヤ", "静山マシロ", "久田イズナ", "天童アリス", "才羽ミドリ", "連河チェリノ", "花岡ユズ", "白洲アズサ", "下江コハル", "阿慈谷ヒフミ（水着）", "砂狼シロコ（ライディング）", "春原シュン（幼女）", "薬子サヤ（私服）", "一之瀬アスナ（バニーガール）", "柚鳥ナツ", "天雨アコ", "連河チェリノ（温泉）", "火宮チナツ（温泉）", "天見ノドカ（温泉）", "黒見セリカ（正月）", "氷室セナ", "各務チヒロ", "水羽ミモリ", "古関ウイ", "若葉ヒナタ", "池倉マリナ", "月雪ミヤコ", "空井サキ", "霞沢ミユ", "勇美カエデ", "棗イロハ", "大野ツクヨ", "戒野ミサキ", "槌永ヒヨリ", "秤アツコ", "狐坂ワカモ（水着）", "十六夜ノノミ（水着）", "錠前サオリ", "風倉モエ", "杏山カズサ", "春原ココナ", "白石ウタハ（応援団）", "生塩ノア", "室笠アカネ（バニーガール）", "明星ヒマリ", "間宵シグレ", "鷲見セリナ（クリスマス）", "朝顔ハナエ（クリスマス）", "蒼森ミネ", "下倉メグ", "尾刃カンナ", "歌住サクラコ", "黒崎コユキ", "鬼方カヨコ（正月）", "伊草ハルカ（正月）", "桑上カホ", "天童アリス（メイド）", "飛鳥馬トキ（バニーガール）", "宇沢レイサ", "朱城ルミ", "近衛ミナ", "安守ミノリ", "月雪ミヤコ（水着）", "空井サキ（水着）", "砂狼シロコ（水着）", "水羽ミモリ（水着）", "姫木メル", "豊見コトリ（応援団）", "黒舘ハルナ（体操服）", "仲正イチカ", "鬼怒川カスミ", "間宵シグレ（温泉）", "勘解由小路ユカリ", "不破レンゲ", "桐生キキョウ", "和泉元エイミ（水着）", "音瀬コタマ（キャンプ）", "小鈎ハレ（キャンプ）", "鬼方カヨコ（ドレス）", "陸八魔アル（ドレス）", "鰐渕アカリ（正月）", "里浜ウミカ", "春日ツバキ（ガイド）", "夜桜キララ", "才羽モモイ（メイド）", "才羽ミドリ（メイド）", "黒見セリカ（水着）", "尾刃カンナ（水着）", "合歓垣フブキ（水着）", "風倉モエ（水着）", "雲類鷲マナミ", "雲林院ウララ"], "2": ["室笠アカネ", "和楽チセ", "鰐渕アカリ", "羽川ハスミ", "鬼方カヨコ", "浅黄ムツキ", "赤司ジュンコ", "黒見セリカ", "春日ツバキ", "早瀬ユウカ", "栗村アイリ", "愛清フウカ", "朝顔ハナエ", "小鈎ハレ", "白石ウタハ", "奥空アヤネ", "河和シズコ", "才羽モモイ", "浦和ハナコ", "中務キリノ", "伊落マリー", "秋泉モミジ"], "1": ["伊草ハルカ", "一之瀬アスナ", "豊見コトリ", "守月スズミ", "朝比奈フィーナ", "火宮チナツ", "音瀬コタマ", "牛牧ジュリ", "鷲見セリナ", "円堂シミコ", "伊原木ヨシミ"], "lim": ["白洲アズサ（水着）", "静山マシロ（水着）", "空崎ヒナ（水着）", "銀鏡イオリ（水着）", "美甘ネル（バニーガール）", "角楯カリン（バニーガール）", "初音ミク", "陸八魔アル（正月）", "浅黄ムツキ（正月）", "狐坂ワカモ", "小鳥遊ホシノ（水着）", "久田イズナ（水着）", "和楽チセ（水着）", "早瀬ユウカ（体操服）", "伊落マリー（体操服）", "黒舘ハルナ（正月）", "愛清フウカ（正月）", "聖園ミカ", "飛鳥馬トキ", "桐藤ナギサ", "古関ウイ（水着）", "若葉ヒナタ（水着）", "浦和ハナコ（水着）", "御坂美琴", "食蜂操祈", "天雨アコ（ドレス）", "羽沼マコト", "空崎ヒナ（ドレス）", "杏山カズサ（バンド）", "伊原木ヨシミ（バンド）", "小鳥遊ホシノ（臨戦）", "小鳥遊ホシノ（臨戦）", "砂狼シロコ＊テラー", "錠前サオリ（水着）", "槌永ヒヨリ（水着）"]};
 const PERIOD={key:'p20261125',label:'2026/11/25（水）メンテ後〜12/9（水）10:59'};
@@ -231,18 +241,18 @@ async function go(n){const b=cur();const res=doPull(b,n);draw();lastPanel(res);
   const st=$('#stage'),body=$('#sbody'),msg=$('#smsg');skipping=false;st.classList.add('on');document.body.style.overflow='hidden';
   $('#skip').onclick=()=>{skipping=true;finish()};
   body.innerHTML=`<div class="tablet" id="tab"><div class="orbs">${cf==='duo'?'<span class="orb"></span><span class="orb dk"></span>':solo==='a'?'<span class="orb"></span>':'<span class="orb dk"></span>'}</div><div class="ttl">RECRUIT · 生徒募集</div><canvas id="sigc" class="sigc" aria-label="サイン欄"></canvas><div class="hint" id="hint">✍️ 指（マウス）でサインしてください</div><button class="btn omakase" id="omk">おまかせサイン</button><div class="stamp" id="stamp">承認</div></div>`;
-  msg.innerHTML='';st.classList.remove('pk');
-  if(cf==='hand'){await sleep(450);const o=body.querySelector('.orb');o.classList.add('hot');const q=o.getBoundingClientRect();sparks(q.left+q.width/2,q.top+q.height/2,['#ff4f8b','#ffd1e4','#fff'],40);await sleep(350);st.classList.add('pk')}
+  msg.innerHTML='';st.classList.remove('pk','kt','quake');if(cf==='duo')setTimeout(()=>{if(!skipping)kakutei()},600);if(cf==='sign')setTimeout(()=>{if(!skipping)kakutei()},500);
+  if(cf==='hand'){await sleep(450);const o=body.querySelector('.orb');o.classList.add('hot');const q=o.getBoundingClientRect();sparks(q.left+q.width/2,q.top+q.height/2,['#ff4f8b','#ffd1e4','#fff'],40);await sleep(350);kakutei()}
   if(cf==='sign')$('#tab').classList.add('pinksig');
-  let flashed=false;const doFlash=()=>{if(cf!=='flash'||flashed)return;flashed=true;setTimeout(()=>{$('#flash').classList.remove('go');void $('#flash').offsetWidth;$('#flash').classList.add('go')},350)};
+  let flashed=false;const doFlash=()=>{if(cf!=='flash'||flashed)return;flashed=true;setTimeout(()=>{if(!skipping)kakutei()},350)};
   await signPad(cf==='sign'?'#ff3f8e':'#1d2b44',doFlash);if(skipping)return;
   $('#hint').textContent='';const om=$('#omk');if(om)om.remove();
   await sleep(cf==='flash'&&!flashed?0:250);if(cf==='flash'&&!flashed){doFlash();await sleep(900)}if(skipping)return;
   if(cf==='sign')$('#tab').classList.add('pinksig');$('#stamp').classList.add('go');const r=$('#tab').getBoundingClientRect();
   const cols=cf==='pink'?['#ff4f8b','#ff9ac4','#ffd1e4','#fff']:['#8fd3ff','#ffffff','#5fb3ff'];
-  sparks(r.left+r.width*.75,r.top+r.height*.75,cols,cf==='pink'?60:36);
-  await sleep(900);if(skipping)return;
-  if(cf==='promote'){$('#tab').classList.add('shake');await sleep(450);$('#flash').classList.remove('go');void $('#flash').offsetWidth;$('#flash').classList.add('go');$('#tab').classList.add('pinksig');const q=$('#tab').getBoundingClientRect();sparks(q.left+q.width/2,q.top+q.height/2,['#ff4f8b','#ffd1e4','#b44dff','#fff'],70);await sleep(1000);if(skipping)return}
+  sparks(r.left+r.width*.75,r.top+r.height*.75,cols,cf==='pink'?60:36);if(cf==='pink')kakutei();
+  await sleep($('#stage').classList.contains('kt')?1300:900);if(skipping)return;
+  if(cf==='promote'){$('#tab').classList.add('shake');await sleep(450);$('#tab').classList.add('pinksig');kakutei();await sleep(1400);if(skipping)return}
   body.innerHTML=`<div class="cards ${n===1?'one':''}" id="cards">${res.out.map((x,i)=>`<div class="cd r${x.r}" style="animation-delay:${i*70}ms"><div class="in"><div class="bk"></div><div class="fr"><span class="s">${'★'.repeat(x.r)}</span><span>${esc(x.name)}</span>${x.pu?'<span class="pb">PICK UP</span>':''}</div></div></div>`).join('')}</div>`;
   msg.innerHTML='<span>タップでめくる</span>';
   await sleep(250);await waitTap(st,6000);if(skipping)return;msg.innerHTML='';
@@ -251,9 +261,9 @@ async function go(n){const b=cur();const res=doPull(b,n);draw();lastPanel(res);
     if(x.r===3){const ci=document.createElement('div');ci.className='cutin';ci.innerHTML=`<small>${x.pu?'PICK UP':'★★★'}</small>${esc(x.name)}`;st.appendChild(ci);setTimeout(()=>ci.remove(),1200);await sleep(250);const q=cds[i].getBoundingClientRect();sparks(q.left+q.width/2,q.top+q.height/2,['#ff4f8b','#ffd1e4','#b44dff','#fff'],x.pu?70:40);await sleep(x.pu?900:650)}else await sleep(170)}
   msg.innerHTML=`<button class="btn" id="sclose">OK</button>`;$('#sclose').onclick=finish}
 /* 手書きサイン：描いて指を離し0.7秒たつと承認。おまかせボタンで自動サイン */
-function signPad(color,onStart){return new Promise(res=>{const c=$('#sigc');if(!c)return res();const dpr=Math.min(3,devicePixelRatio||1),R=c.getBoundingClientRect();c.width=R.width*dpr;c.height=R.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.lineCap='round';g.lineJoin='round';g.strokeStyle=color;g.lineWidth=4.5;
+function signPad(color,onStart){return new Promise(res=>{const c=$('#sigc');if(!c)return res();const dpr=Math.min(3,devicePixelRatio||1),R={width:c.offsetWidth,height:c.offsetHeight};c.width=R.width*dpr;c.height=R.height*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);g.lineCap='round';g.lineJoin='round';g.strokeStyle=color;g.lineWidth=4.5;
   let drawing=false,len=0,lx=0,ly=0,timer=null,done=false;const end=()=>{if(done)return;done=true;clearTimeout(timer);res()};
-  const pos=e=>{const r=c.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  const pos=e=>{const r=c.getBoundingClientRect(),sx=R.width/(r.width||1),sy=R.height/(r.height||1);return [(e.clientX-r.left)*sx,(e.clientY-r.top)*sy]};
   c.addEventListener('pointerdown',e=>{if(done)return;e.preventDefault();e.stopPropagation();c.setPointerCapture(e.pointerId);drawing=true;clearTimeout(timer);[lx,ly]=pos(e);g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+.1,ly+.1);g.stroke();onStart&&onStart();$('#hint').textContent='描き終わったら指を離してね'});
   c.addEventListener('pointermove',e=>{if(!drawing||done)return;e.preventDefault();const [x,y]=pos(e);g.beginPath();g.moveTo(lx,ly);g.lineTo(x,y);g.stroke();len+=Math.hypot(x-lx,y-ly);lx=x;ly=y});
   const up=()=>{if(!drawing)return;drawing=false;if(len>40)timer=setTimeout(end,700);else $('#hint').textContent='もう少し長く書いてね'};
@@ -261,8 +271,12 @@ function signPad(color,onStart){return new Promise(res=>{const c=$('#sigc');if(!
   $('#omk').onclick=e=>{e.stopPropagation();if(done)return;onStart&&onStart();const W=R.width,H=R.height;let t0=null;const f=x=>H*.55+Math.sin(x/W*Math.PI*5)*H*.25*(1-x/W*.4);
     const step=ts=>{if(done)return;t0=t0||ts;const p=Math.min(1,(ts-t0)/900);g.beginPath();for(let i=0;i<=p*W*.9;i+=3){const x=W*.05+i;i?g.lineTo(x,f(i)):g.moveTo(x,f(0))}g.stroke();if(p<1)requestAnimationFrame(step);else setTimeout(end,300)};requestAnimationFrame(step)};
   $('#skip').addEventListener('click',end,{once:true})})}
+/* ★3確定のサイン：画面全体がピンクに光り、光の筋が回り、揺れる */
+function kakutei(){const st=$('#stage');if(st.classList.contains('kt'))return;st.classList.add('kt','pk');const f=$('#flash');f.classList.remove('go','big');void f.offsetWidth;f.classList.add('big');
+  st.classList.remove('quake');void st.offsetWidth;st.classList.add('quake');const tb=$('#tab'),r=tb?tb.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+  sparks(r.left+r.width/2,r.top+r.height/2,['#ff4f8b','#ff9ac4','#ffd1e4','#fff','#b44dff'],100);try{navigator.vibrate&&navigator.vibrate([60,40,140])}catch(e){}}
 function waitTap(el,max){return new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;el.removeEventListener('pointerdown',f);r()};el.addEventListener('pointerdown',f);setTimeout(f,max)})}
-function finish(){skipping=true;$('#stage').classList.remove('on');$('#sbody').innerHTML='';document.body.style.overflow=''}
+function finish(){skipping=true;$('#stage').classList.remove('on','kt','pk','quake');$('#sbody').innerHTML='';document.body.style.overflow=''}
 draw();
 </script>
 </body>
