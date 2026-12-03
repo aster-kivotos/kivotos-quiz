@@ -220,7 +220,7 @@ footer{color:var(--mute);font-size:12px;margin-top:28px;text-align:center}
   <section class="panel" id="instpanel" hidden style="margin-bottom:18px"></section>
   <section class="panel" id="shpanel" hidden style="margin-bottom:18px"><h2>このクイズを友だちに教える</h2><div id="shbody"></div></section>
   <main id="app"></main>
-  <footer><nav style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:6px"><a href="students/">生徒プロフィール一覧</a><a href="modes/serif.html">セリフ当て</a><a href="modes/liar.html">ウソつき探し</a><a href="modes/rensou.html">連想ゲーム</a><a href="modes/who.html">誰でしょう？</a><a href="modes/torment.html">総力戦TORMENT</a><a href="modes/battle.html">オンライン対戦</a><a href="#" id="rptlink">📮 不具合報告・お問い合わせ</a></nav>非公式ファン作品です。ゲームの画像・ロゴ・音楽は使用していません。問題の内容は日本版を基準にしています。</footer>
+  <footer><nav style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:6px"><a href="students/">生徒プロフィール一覧</a><a href="modes/serif.html">セリフ当て</a><a href="modes/liar.html">ウソつき探し</a><a href="modes/rensou.html">連想ゲーム</a><a href="modes/who.html">誰でしょう？</a><a href="modes/torment.html">総力戦TORMENT</a><a href="modes/battle.html">オンライン対戦</a><a href="gacha.html">募集シミュレーター</a><a href="#" id="rptlink">📮 不具合報告・お問い合わせ</a></nav>非公式ファン作品です。ゲームの画像・ロゴ・音楽は使用していません。問題の内容は日本版を基準にしています。</footer>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -3330,6 +3330,7 @@ function home(){try{if(db&&dbState!=='loading')loadScores(false)}catch(e){}
       <button class="play pk" data-go="who"><span class="ic">?</span><span><b>誰でしょう？クイズ</b><span>所属・趣味・武器などのヒントから生徒を当てる。少ないヒントで当てるほど高得点</span></span><span class="go">›</span></button>
       ${tmBtn()}
       <button class="play" data-go="battle"><span class="ic">VS</span><span><b>オンライン対戦</b><span>マッチングで自動対戦、またはルームで友だちと。勝つとレートが上がる</span></span><span class="go">›</span></button>
+      <a class="play" href="gacha.html" style="color:inherit;text-decoration:none"><span class="ic">🎰</span><span><b>募集シミュレーター</b><span>新ガチャルール（チャージ100で★3確定・200でピックアップ確定、募集回数特典つき）で開催中の募集を回せる。確定演出つき</span></span><span class="go">›</span></a>
       <label class="note" style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" id="mmn"${store.get('mmNotify',true)?' checked':''}> 🔔 対戦相手を待っている人がいたら通知する（クイズ中も画面の右下に小さく出ます）</label>
       <p class="online" id="online" ${room?'':'hidden'}></p>
       <div class="row" style="justify-content:flex-start;gap:8px;margin:4px 0 0"><button class="btn" id="gosub">✍️ 問題を投稿する</button><button class="btn" id="gorpt0">📮 不具合報告・お問い合わせ・要望</button><button class="btn" id="gorev" hidden>🛠️ 投稿の審査</button><button class="btn" id="gorpt" hidden>📬 届いた報告・問い合わせ</button></div>
@@ -3418,6 +3419,7 @@ const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new E
 /* お知らせ：日付ごと。今日（日本時間）の分、なければ最新日を開いて表示し、それ以外は折りたたむ */
 const NEWS=[
  ['2026-12-03',[
+  '🎰 募集シミュレーターを追加（新ガチャルール・確定演出つき。開催中のマナミ／ウララ募集を回せます）',
   '⚡ ランキングの読み込みを軽く（10分ごとに更新・自分の記録はすぐ反映）',
   '📮 不具合報告・お問い合わせ・要望をサイトから送れるように（スクショ添付OK・ホームと一番下のリンクから）',
   '📚 問題を200問追加（ネットミーム・性能・スキルなど）。上級の選択肢は似た生徒どうしで紛らわしく',
