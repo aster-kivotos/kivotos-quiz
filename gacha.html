@@ -162,13 +162,16 @@ select{font:inherit;padding:8px;border-radius:10px;border:1.5px solid var(--line
 <div id="stage" aria-live="polite"><div class="rays" id="rays"></div><button class="btn skip" id="skip">スキップ ▶▶</button><div class="flash" id="flash"></div><div id="sbody"></div><div class="stage-msg" id="smsg"></div></div>
 <script>
 const POOL={"3": ["陸八魔アル", "和泉元エイミ", "黒舘ハルナ", "阿慈谷ヒフミ", "空崎ヒナ", "小鳥遊ホシノ", "銀鏡イオリ", "小塗マキ", "美甘ネル", "獅子堂イズミ", "砂狼シロコ", "春原シュン", "乙花スミレ", "剣先ツルギ", "猫塚ヒビキ", "角楯カリン", "薬子サヤ", "静山マシロ", "久田イズナ", "天童アリス", "才羽ミドリ", "連河チェリノ", "花岡ユズ", "白洲アズサ", "下江コハル", "阿慈谷ヒフミ（水着）", "砂狼シロコ（ライディング）", "春原シュン（幼女）", "薬子サヤ（私服）", "一之瀬アスナ（バニーガール）", "柚鳥ナツ", "天雨アコ", "連河チェリノ（温泉）", "火宮チナツ（温泉）", "天見ノドカ（温泉）", "黒見セリカ（正月）", "氷室セナ", "各務チヒロ", "水羽ミモリ", "古関ウイ", "若葉ヒナタ", "池倉マリナ", "月雪ミヤコ", "空井サキ", "霞沢ミユ", "勇美カエデ", "棗イロハ", "大野ツクヨ", "戒野ミサキ", "槌永ヒヨリ", "秤アツコ", "狐坂ワカモ（水着）", "十六夜ノノミ（水着）", "錠前サオリ", "風倉モエ", "杏山カズサ", "春原ココナ", "白石ウタハ（応援団）", "生塩ノア", "室笠アカネ（バニーガール）", "明星ヒマリ", "間宵シグレ", "鷲見セリナ（クリスマス）", "朝顔ハナエ（クリスマス）", "蒼森ミネ", "下倉メグ", "尾刃カンナ", "歌住サクラコ", "黒崎コユキ", "鬼方カヨコ（正月）", "伊草ハルカ（正月）", "桑上カホ", "天童アリス（メイド）", "飛鳥馬トキ（バニーガール）", "宇沢レイサ", "朱城ルミ", "近衛ミナ", "安守ミノリ", "月雪ミヤコ（水着）", "空井サキ（水着）", "砂狼シロコ（水着）", "水羽ミモリ（水着）", "姫木メル", "豊見コトリ（応援団）", "黒舘ハルナ（体操服）", "仲正イチカ", "鬼怒川カスミ", "間宵シグレ（温泉）", "勘解由小路ユカリ", "不破レンゲ", "桐生キキョウ", "和泉元エイミ（水着）", "音瀬コタマ（キャンプ）", "小鈎ハレ（キャンプ）", "鬼方カヨコ（ドレス）", "陸八魔アル（ドレス）", "鰐渕アカリ（正月）", "里浜ウミカ", "春日ツバキ（ガイド）", "夜桜キララ", "才羽モモイ（メイド）", "才羽ミドリ（メイド）", "黒見セリカ（水着）", "尾刃カンナ（水着）", "合歓垣フブキ（水着）", "風倉モエ（水着）", "雲類鷲マナミ", "雲林院ウララ"], "2": ["室笠アカネ", "和楽チセ", "鰐渕アカリ", "羽川ハスミ", "鬼方カヨコ", "浅黄ムツキ", "赤司ジュンコ", "黒見セリカ", "春日ツバキ", "早瀬ユウカ", "栗村アイリ", "愛清フウカ", "朝顔ハナエ", "小鈎ハレ", "白石ウタハ", "奥空アヤネ", "河和シズコ", "才羽モモイ", "浦和ハナコ", "中務キリノ", "伊落マリー", "秋泉モミジ"], "1": ["伊草ハルカ", "一之瀬アスナ", "豊見コトリ", "守月スズミ", "朝比奈フィーナ", "火宮チナツ", "音瀬コタマ", "牛牧ジュリ", "鷲見セリナ", "円堂シミコ", "伊原木ヨシミ"], "lim": ["白洲アズサ（水着）", "静山マシロ（水着）", "空崎ヒナ（水着）", "銀鏡イオリ（水着）", "美甘ネル（バニーガール）", "角楯カリン（バニーガール）", "初音ミク", "陸八魔アル（正月）", "浅黄ムツキ（正月）", "狐坂ワカモ", "小鳥遊ホシノ（水着）", "久田イズナ（水着）", "和楽チセ（水着）", "早瀬ユウカ（体操服）", "伊落マリー（体操服）", "黒舘ハルナ（正月）", "愛清フウカ（正月）", "聖園ミカ", "飛鳥馬トキ", "桐藤ナギサ", "古関ウイ（水着）", "若葉ヒナタ（水着）", "浦和ハナコ（水着）", "御坂美琴", "食蜂操祈", "天雨アコ（ドレス）", "羽沼マコト", "空崎ヒナ（ドレス）", "杏山カズサ（バンド）", "伊原木ヨシミ（バンド）", "小鳥遊ホシノ（臨戦）", "小鳥遊ホシノ（臨戦）", "砂狼シロコ＊テラー", "錠前サオリ（水着）", "槌永ヒヨリ（水着）"]};
-const PERIOD={key:'p20261125',label:'2026/11/25（水）メンテ後〜12/9（水）10:59'};
-const BANNERS=[
- {id:'manami',title:'猛き狩人の先導者',pu:'雲類鷲マナミ',kind:'std',rate:'pu',world:'now',c1:'#1f6fd6',c2:'#7a4dff',tag:'ピックアップ募集'},
- {id:'urara',title:'夢幻の園の茨姫',pu:'雲林院ウララ',kind:'std',rate:'pu',world:'now',c1:'#ff5fa2',c2:'#7a4dff',tag:'ピックアップ募集'},
- {id:'custom',title:'じぶんで選ぶ（練習用）',pu:null,kind:null,rate:null,world:'custom',c1:'#0ea86b',c2:'#1f6fd6',tag:'カスタム'}];
+/* 開催中の募集は gacha-banners.json（自動更新される）から読む。読めないときはこの初期値 */
+const DEF={"updated": "2026-12-03", "source": "https://gamewith.jp/gamedb/6253/articles/66308", "period": {"key": "p20261125", "label": "2026/11/25（水）メンテ後〜12/9（水）10:59", "end": "2026-12-09T01:59:00Z"}, "banners": [{"id": "manami", "title": "猛き狩人の先導者", "pu": "雲類鷲マナミ", "short": "マナミ", "kind": "std", "rate": "pu", "c1": "#1f6fd6", "c2": "#7a4dff"}, {"id": "urara", "title": "夢幻の園の茨姫", "pu": "雲林院ウララ", "short": "ウララ", "kind": "std", "rate": "pu", "c1": "#ff5fa2", "c2": "#7a4dff"}], "extra3": ["雲類鷲マナミ", "雲林院ウララ"], "extraLim": ["美甘ネル（制服）", "調月リオ", "聖園ミカ（水着）", "桐藤ナギサ（水着）", "天童アリス（臨戦）", "ケイ", "丹花イブキ（水着）", "棗イロハ（水着）"], "fes": ["空崎ヒナ（水着）", "銀鏡イオリ（水着）", "狐坂ワカモ", "小鳥遊ホシノ（水着）", "聖園ミカ", "浦和ハナコ（水着）", "空崎ヒナ（ドレス）", "砂狼シロコ＊テラー", "小鳥遊ホシノ（臨戦）", "美甘ネル（制服）", "調月リオ", "聖園ミカ（水着）", "桐藤ナギサ（水着）", "天童アリス（臨戦）", "ケイ", "丹花イブキ（水着）", "棗イロハ（水着）"], "fesSource": "https://game8.jp/blue-archive/757172 , https://game8.jp/blue-archive/698119"};
+const CUSTOM={id:'custom',title:'じぶんで選ぶ（練習用）',pu:null,kind:null,rate:null,world:'custom',c1:'#0ea86b',c2:'#1f6fd6',tag:'カスタム'};
 const COLLAB=/初音ミク|御坂美琴|食蜂操祈|佐天涙子/;
-const LIMS=POOL.lim.filter(n=>!COLLAB.test(n));
+let CFG,PERIOD,BANNERS,FES=[],LIMS=[];
+function applyCfg(c){CFG=c;PERIOD=c.period;
+  for(const n of c.extra3||[])if(!POOL[3].includes(n))POOL[3].push(n);for(const n of c.extraLim||[])if(!POOL.lim.includes(n))POOL.lim.push(n);
+  LIMS=POOL.lim.filter(n=>!COLLAB.test(n));FES=(c.fes||[]).filter(n=>LIMS.includes(n)||POOL[3].includes(n)||true);
+  BANNERS=[...c.banners.map(b=>({world:'now',rate:'pu',kind:'std',tag:b.rate==='fes'?'周年募集':b.kind==='lim'?'限定ピックアップ募集':'ピックアップ募集',c1:'#1f6fd6',c2:'#7a4dff',...b})),CUSTOM]}
+applyCfg(DEF);
 const FIRST={10:'上級戦術教育BD選択ボックス×2',30:'神名のカケラ×10',50:'上級技術ノート選択ボックス×5',70:'T',90:'贈り物ボックス×2',110:'神名のカケラ×20',130:'T',150:'T',170:'T',190:'最上級技術ノート選択ボックス×5',
  210:'上級戦術教育BD選択ボックス×2',230:'神名のカケラ×10',250:'上級技術ノート選択ボックス×5',270:'T',290:'贈り物ボックス×2',310:'神名のカケラ×20',330:'T',350:'T',370:'T',390:'最上級技術ノート選択ボックス×5'};
 const REP=['上級戦術教育BD選択ボックス×1','上級技術ノート選択ボックス×3','贈り物ボックス×1','キーストーンのカケラ×30','神名のカケラ×10','秘伝ノート×1','最上級戦術教育BD選択ボックス×1','高級贈り物ボックス×1','最上級技術ノート選択ボックス×3','神名のカケラ×10'];
@@ -178,10 +181,11 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&
 const K='kq_gacha1';
 function fresh(){return {pulls:0,stones:0,tix:0,tixGot:0,tixUsed:0,charge:{std:0,lim:0},s3:0,pu:0,s2:0,s1:0,log:[],by:{}}}
 let S;try{S=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
-if(!S||!S.now)S={now:fresh(),custom:fresh(),cfg:{rate:'pu',pu:LIMS[0]||POOL[3][0],kind:'lim'},sel:'manami',fast:false};
-if(S.now.period!==PERIOD.key){const ch=S.now.charge;S.now={...fresh(),charge:ch||{std:0,lim:0},period:PERIOD.key}}
+if(!S||!S.now)S={now:fresh(),custom:fresh(),cfg:{rate:'pu',pu:LIMS[0]||POOL[3][0],kind:'lim'},sel:BANNERS[0].id,fast:false};
+function initState(){if(S.now.period!==PERIOD.key){const ch=S.now.charge;S.now={...fresh(),charge:ch||{std:0,lim:0},period:PERIOD.key}}if(!BANNERS.some(b=>b.id===S.sel))S.sel=BANNERS[0].id}
+initState();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-function cur(){const b={...BANNERS.find(x=>x.id===S.sel)||BANNERS[0]};if(b.id==='custom'){b.rate=S.cfg.rate;b.pu=S.cfg.pu;b.kind=(S.cfg.rate==='fes'||LIMS.includes(S.cfg.pu))?'lim':'std';b.tag=S.cfg.rate==='fes'?'周年募集（★3 6%）':(b.kind==='lim'?'限定ピックアップ募集':'ピックアップ募集')}return b}
+function cur(){const b={...BANNERS.find(x=>x.id===S.sel)||BANNERS[0]};if(b.id==='custom'){if(S.cfg.rate==='fes'&&FES.length&&!FES.includes(S.cfg.pu))S.cfg.pu=FES[0];b.rate=S.cfg.rate;b.pu=S.cfg.pu;b.kind=(S.cfg.rate==='fes'||LIMS.includes(S.cfg.pu))?'lim':'std';b.tag=S.cfg.rate==='fes'?'周年募集（★3 6%）':(b.kind==='lim'?'限定ピックアップ募集':'ピックアップ募集')}return b}
 const W=b=>S[b.world];
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function roll(b,w,tenth){const k=b.kind;w.charge[k]++;const c=w.charge[k];let r,pu=false,name;
@@ -189,7 +193,7 @@ function roll(b,w,tenth){const k=b.kind;w.charge[k]++;const c=w.charge[k];let r,
   if(c>=200){r=3;pu=true}
   else if(c===100){r=3;pu=Math.random()<.5}
   else{const x=Math.random()*100;const R=b.rate==='fes'?{r3:6,pu:.7,lim:.9,r2:18.5}:{r3:3,pu:.7,lim:0,r2:18.5};
-    if(x<R.pu){r=3;pu=true}else if(x<R.pu+R.lim){r=3;name=pick(LIMS.filter(n=>n!==b.pu))}else if(x<R.r3)r=3;else if(tenth||x<R.r3+R.r2)r=2;else r=1}
+    if(x<R.pu){r=3;pu=true}else if(x<R.pu+R.lim){r=3;name=pick((FES.length>1?FES:LIMS).filter(n=>n!==b.pu))}else if(x<R.r3)r=3;else if(tenth||x<R.r3+R.r2)r=2;else r=1}
   if(r===3&&!name)name=pu?b.pu:pick(others3);
   if(r===2)name=pick(POOL[2]);if(r===1)name=pick(POOL[1]);
   const gc=c;if(pu)w.charge[k]=0;
@@ -200,12 +204,12 @@ function doPull(b,n){const w=W(b);let useT=false;
   if(n===10&&w.tix>0){w.tix--;w.tixUsed++;useT=true}else w.stones+=120*n;
   const out=[];for(let i=0;i<n;i++)out.push(roll(b,w,n===10&&i===9));save();return {out,useT}}
 /* ---------- UI ---------- */
-function tabs(){$('#tabs').innerHTML=BANNERS.map(b=>`<button class="tab" data-b="${b.id}" aria-pressed="${S.sel===b.id}">${esc(b.id==='custom'?'🛠 '+b.title:b.pu.replace(/^(雲類鷲|雲林院)/,''))}<small>${esc(b.id==='custom'?'限定・周年もOK':b.title)}</small></button>`).join('');
+function tabs(){$('#tabs').innerHTML=BANNERS.map(b=>`<button class="tab" data-b="${b.id}" aria-pressed="${S.sel===b.id}">${esc(b.id==='custom'?'🛠 '+b.title:(b.short||b.pu))}<small>${esc(b.id==='custom'?'限定・周年もOK':b.title)}</small></button>`).join('');
   $('#tabs').querySelectorAll('[data-b]').forEach(t=>t.onclick=()=>{S.sel=t.dataset.b;save();draw()})}
-function banner(){const b=cur();let h=`<div class="banner" style="--c1:${b.c1};--c2:${b.c2}"><span class="kind">${esc(b.tag)}</span><div class="bt">${esc(b.title)}</div><div class="pu">${esc(b.pu)}<span class="st">★★★</span></div><div class="per">${b.world==='now'?'開催期間 '+PERIOD.label+'（2人のピックアップは募集回数特典・チャージを共有）':'練習用：ここで回した分は開催中の募集とは別に数えます'}</div></div>`;
-  if(b.id==='custom')h+=`<div class="panel" style="margin-top:10px"><div class="row"><label class="note" style="margin:0">種類 <select id="crate"><option value="pu">ピックアップ募集（★3 3%）</option><option value="fes">周年募集（★3 6%）</option></select></label><label class="note" style="margin:0">ピックアップ生徒 <select id="cpu"><optgroup label="限定生徒">${LIMS.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup><optgroup label="恒常生徒">${POOL[3].map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup></select></label></div></div>`;
+function banner(){const b=cur();let h=`<div class="banner" style="--c1:${b.c1};--c2:${b.c2}"><span class="kind">${esc(b.tag)}</span><div class="bt">${esc(b.title)}</div><div class="pu">${esc(b.pu)}<span class="st">★★★</span></div><div class="per">${b.world==='now'?'開催期間 '+PERIOD.label+(BANNERS.filter(x=>x.world==='now').length>1?'（同じ期間のピックアップ募集は募集回数特典を共有）':'')+(PERIOD.end&&Date.now()>Date.parse(PERIOD.end)?'<br>※この募集は終了しています。次の募集のデータに更新されるまでお待ちください':''):'練習用：ここで回した分は開催中の募集とは別に数えます'}</div></div>`;
+  if(b.id==='custom')h+=`<div class="panel" style="margin-top:10px"><div class="row"><label class="note" style="margin:0">種類 <select id="crate"><option value="pu">ピックアップ募集（★3 3%）</option><option value="fes">周年募集（★3 6%）</option></select></label><label class="note" style="margin:0">ピックアップ生徒 <select id="cpu">${S.cfg.rate==='fes'?`<optgroup label="周年限定の生徒">${FES.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`:`<optgroup label="限定生徒">${LIMS.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup><optgroup label="恒常生徒">${POOL[3].map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`}</select></label></div></div>`;
   $('#bn').innerHTML=h;
-  if(b.id==='custom'){$('#crate').value=S.cfg.rate;$('#cpu').value=S.cfg.pu;$('#crate').onchange=e=>{S.cfg.rate=e.target.value;save();draw()};$('#cpu').onchange=e=>{S.cfg.pu=e.target.value;save();draw()}}}
+  if(b.id==='custom'){$('#crate').value=S.cfg.rate;$('#cpu').value=S.cfg.pu;$('#crate').onchange=e=>{S.cfg.rate=e.target.value;if(S.cfg.rate==='fes'&&FES.length&&!FES.includes(S.cfg.pu))S.cfg.pu=FES[0];save();draw()};$('#cpu').onchange=e=>{S.cfg.pu=e.target.value;save();draw()}}}
 function nextTicket(n){for(let k=n+1;k<=n+400;k++)if(rewardAt(k)===TK)return k;return null}
 function stat(){const b=cur(),w=W(b),c=w.charge[b.kind];const left100=c<100?100-c:null,left200=200-c;
   const nt=nextTicket(w.pulls);
@@ -293,6 +297,8 @@ function suck(x,y,n){const st=$('#stage');for(let i=0;i<n;i++){const s=document.
 function waitTap(el,max){return new Promise(r=>{let done=false;const f=()=>{if(done)return;done=true;el.removeEventListener('pointerdown',f);r()};el.addEventListener('pointerdown',f);setTimeout(f,max)})}
 function finish(){skipping=true;$('#stage').classList.remove('on','kt','pk','quake');$('#sbody').innerHTML='';document.body.style.overflow=''}
 draw();
+fetch('gacha-banners.json?v='+Math.floor(Date.now()/600000),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(!c||!c.period||!Array.isArray(c.banners)||!c.banners.length)return;
+  if(JSON.stringify(c)===JSON.stringify(CFG))return;applyCfg(c);initState();save();draw()}).catch(()=>{});
 </script>
 </body>
 </html>
