@@ -3186,7 +3186,9 @@ let uqAuthors={},uqLoaded=false;
 function uqToQ(id,d){const c=[d.c0,d.c1,d.c2,d.c3].map(x=>String(x||'').trim());if(c.some(x=>!x)||new Set(c).size!==4||!d.q)return null;
   const alts=Array.isArray(d.alts)?d.alts.map(String).filter(Boolean):[];
   return {id:'u_'+id,u:1,mode:d.mode==='x'?'x':'s',cat:`投稿・作問：${String(d.nick||'先生').slice(0,16)}`,q:String(d.q),c,ans:d.typed?[c[0],...alts]:null,d:[1,2,3].includes(d.d)?d.d:2,by:d.by}}
-async function loadUQ(){if(!db||!db.collection('uq').list)return;try{const docs=await withTO(db.collection('uq').list(),12000);
+async function loadUQ(force){if(!db||!db.collection('uq').list)return;try{let c=null;try{c=JSON.parse(localStorage.getItem('kq_uqc')||'null')}catch(e){}
+  let docs;if(!force&&c&&Array.isArray(c.d)&&Date.now()-c.t<30*60000)docs=c.d.map(x=>({id:x.id,data:()=>x.v}));
+  else{docs=await withTO(db.collection('uq').list(),12000);try{localStorage.setItem('kq_uqc',JSON.stringify({t:Date.now(),d:docs.map(x=>({id:x.id,v:x.data()}))}))}catch(e){}}
   const ids=new Set(Q.map(q=>q.id));uqAuthors={};docs.forEach(x=>{const q=uqToQ(x.id,x.data());if(!q)return;if(q.by)uqAuthors[q.by]=(uqAuthors[q.by]||0)+1;if(!ids.has(q.id)){Q.push(q);ids.add(q.id)}});uqLoaded=true;
   if(view==='home'){updateTotal&&updateTotal();refreshRank()}}catch(e){console.warn('loadUQ',e)}}
 function subForm(d){d=d||{};const v=k=>esc(d[k]==null?'':String(d[k]));return `
@@ -3225,7 +3227,7 @@ async function reviewView(){if(!isAdmin())return home();clearT();leaveBattle();v
    +(uq.length?`<h3>採用済み</h3>`+uq.map(x=>{const d=x.data();return `<div class="rv2"><span>[${d.mode==='x'?'あり':'なし'}] ${esc(d.q)} → <b>${esc(d.c0)}</b>（${esc(d.nick||'')}）</span><button class="btn" data-del="${esc(x.id)}">削除</button></div>`}).join(''):'');
   $('#rvl').querySelectorAll('.rv').forEach(el=>{wireForm(el);const id=el.dataset.id,s=pend.find(p=>p.id===id),msg=el.querySelector('[data-m]');
     el.querySelector('[data-ok]').onclick=async()=>{const f=readForm(el),er=checkForm(f);if(er){msg.textContent=er;return}msg.textContent='保存中…';
-      try{await withTO(db.doc('uq/'+id).set({...f,by:s.by,nick:s.nick||'先生',at:Date.now()}),12000);await withTO(db.doc('subs/'+id).set({...s,...f,status:'approved'}),12000);msg.textContent='採用しました';el.style.opacity=.5;loadUQ()}catch(e){msg.textContent='失敗：'+(e.message||e)}};
+      try{await withTO(db.doc('uq/'+id).set({...f,by:s.by,nick:s.nick||'先生',at:Date.now()}),12000);await withTO(db.doc('subs/'+id).set({...s,...f,status:'approved'}),12000);msg.textContent='採用しました';el.style.opacity=.5;loadUQ(true)}catch(e){msg.textContent='失敗：'+(e.message||e)}};
     el.querySelector('[data-rj]').onclick=async()=>{msg.textContent='保存中…';try{await withTO(db.doc('subs/'+id).set({...s,status:'rejected'}),12000);msg.textContent='却下しました';el.style.opacity=.5}catch(e){msg.textContent='失敗：'+(e.message||e)}}});
   $('#rvl').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await withTO(db.doc('uq/'+b.dataset.del).delete(),12000);b.parentNode.remove();const i=Q.findIndex(q=>q.id==='u_'+b.dataset.del);if(i>=0)Q.splice(i,1)}catch(e){b.disabled=false;b.textContent='削除失敗'}})}
 const rtitle=(id,ctx)=>{const t=id&&pickTitle(id,ctx);return (id&&CREATOR.includes(id)?`<small class="rtl rcr" title="キヴォトス検定の製作者">🛠️製作者</small>`:'')+(t?`<small class="rtl" title="${esc(t.desc)}">${t.ic}${esc(t.name)}</small>`:'')};
@@ -3284,18 +3286,32 @@ $('#m-s').onclick=()=>setMode('s');$('#m-x').onclick=()=>setMode('x');
 let roomDone=false,db=null,user=null,room=null,uid=null,canWrite=null,scores=[],dbState='loading';
 const kick=()=>{if(db&&uid)setTimeout(()=>syncBest().then(()=>flushQa()),1500)};addEventListener('online',kick);
 const C=window.claude;
+const RK_TTL=10*60000;let rkBusy=false;
+function applyScores(d){dbState='ok';scores=d.map(x=>({...cleanRec(x),id:x.id}));buildTitles();buildSoloTitles();buildQstat();refreshRank()}
+function saveRk(t,d){let j=JSON.stringify({t,d});if(j.length>3500000)j=JSON.stringify({t,d:d.map(x=>{const{img,...r}=x;return r}),noimg:1});try{localStorage.setItem('kq_rk',j)}catch(e){try{localStorage.removeItem('kq_rk')}catch(_){}}}
+function readRk(){try{return JSON.parse(localStorage.getItem('kq_rk')||'null')}catch(e){return null}}
+async function loadScores(force,done){if(!db)return;const c=readRk();
+  if(c&&Array.isArray(c.d)&&!scores.length)applyScores(c.d);
+  if(!force&&c&&Array.isArray(c.d)&&Date.now()-c.t<RK_TTL){done&&done();return}
+  if(rkBusy)return;rkBusy=true;
+  try{const docs=await withTO(db.collection('scores').list(),20000);const d=docs.map(x=>({id:x.id,...(x.data()||{})}));saveRk(Date.now(),d);applyScores(d)}
+  catch(e){if(!scores.length){dbState='err';refreshRank()}}finally{rkBusy=false;done&&done()}}
+function patchMine(id,v){const rec={...v,id};const c=readRk();if(c&&Array.isArray(c.d)){const i=c.d.findIndex(x=>x.id===id);if(i>=0)c.d[i]=rec;else c.d.push(rec);saveRk(c.t,c.d)}
+  const i=scores.findIndex(x=>x.id===id),r={...cleanRec(rec),id};if(i>=0)scores[i]=r;else scores.push(r);dbState='ok';buildTitles();buildSoloTitles();buildQstat();refreshRank()}
 async function boot(){
   if(!C||!C.use){dbState='off';refreshRank();return}
   C.use('user').then(async u=>{user=u;if(u){try{uid=await u.id()}catch(e){}try{canWrite=await u.can('data.write')}catch(e){}}refreshRank();kick()});
   C.use('db').then(d=>{db=d;if(!d){dbState='off';refreshRank();return}kick();loadUQ();
     const to=setTimeout(()=>{if(dbState==='loading'){dbState='slow';refreshRank()}},10000);
-    d.collection('scores').limit(1000).onSnapshot(s=>{clearTimeout(to);dbState='ok';scores=s.docs.map(x=>({id:x.id,...cleanRec(x.data()||{})}));buildTitles();buildSoloTitles();buildQstat();refreshRank()},e=>{clearTimeout(to);dbState='err';refreshRank()});
+    /* 読み取り節約：常時監視(onSnapshot)をやめ、10分に1回だけ一覧を取得して端末に保存。自分の書き込みは手元で即反映 */
+    const _doc=d.doc;d.doc=p=>{const r=_doc(p);if(/^scores\/[^/]+$/.test(p)){const s0=r.set;r.set=v=>s0(v).then(x=>{patchMine(p.slice(7),v);return x})}return r};
+    loadScores(false,()=>clearTimeout(to));
   });
   C.use('room').then(r=>{room=r;roomDone=true;if(r){r.presence({on:1}).catch(()=>{});r.onPeers(()=>{if(view==='lobby')renderLobbyList();updateOnline()})}updateOnline();if(view==='lobby')lobby()});
 }
 
 /* ===== home ===== */
-function home(){
+function home(){try{if(db&&dbState!=='loading')loadScores(false)}catch(e){}
   clearT();leaveBattle();view='home';
   const sp=mode==='x';
   app.innerHTML=`
@@ -3402,6 +3418,7 @@ const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new E
 /* お知らせ：日付ごと。今日（日本時間）の分、なければ最新日を開いて表示し、それ以外は折りたたむ */
 const NEWS=[
  ['2026-12-03',[
+  '⚡ ランキングの読み込みを軽く（10分ごとに更新・自分の記録はすぐ反映）',
   '📮 不具合報告・お問い合わせ・要望をサイトから送れるように（スクショ添付OK・ホームと一番下のリンクから）',
   '📚 問題を200問追加（ネットミーム・性能・スキルなど）。上級の選択肢は似た生徒どうしで紛らわしく',
   '🔗 解いた問題をシェアできるように（答えは伏せて出題）',
