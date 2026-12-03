@@ -14,7 +14,7 @@
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="キヴォトス検定｜ブルアカ ファンクイズ">
-<meta name="twitter:description" content="ブルーアーカイブのファンメイド非公式クイズ。4択・早押し・セリフ当て・ウソつき探し・連想ゲーム、毎日の「今日の1問」とオンライン対戦。">
+<meta name="twitter:description" content="ブルーアーカイブのファンメイド非公式クイズ。4択・早押し・セリフ当て・ウソつき探し・連想ゲームとオンライン対戦。">
 <meta name="twitter:image" content="https://aster-kivotos.github.io/kivotos-quiz/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -2823,18 +2823,6 @@ const tmCount=id=>{if(id===uid)return Math.max(store.get('tm_n',0),(scores.find(
 const tmDone=()=>store.get('tm_day','')===jday()||((scores.find(x=>x.id===uid)||{}).tm_last===jday());
 function tmBtn(){const d=tmDone(),r=store.get('tm_res',null),n=tmCount(uid);
   return `<button class="play tm" data-go="torment"${d?' disabled':''}><span class="ic">💀</span><span><b>総力戦 TORMENT</b><span>${d?`今日は挑戦済み${r&&r.day===jday()?`（${r.cnt}/${TM_N}問正解）`:''}。日本時間の0時にまた挑戦できます`:`ゲキムズ問題だけ${TM_N}問。<b style="display:inline;font-size:inherit;color:#fbcfe8">1日1回だけ</b>（途中でやめても1回）。全問正解で称号「💀TORMENT踏破者」`}${n?`　踏破 ${n}回`:''}</span></span><span class="go">${d?'✓':'›'}</span></button>`}
-/* ===== 今日の1問：日本時間の日付ごとに全員共通の1問（ネタバレなし・初級〜中級の4択） ===== */
-function dailyQ(){const day=jday(),pool=Q.filter(q=>q.mode==='s'&&q.d<=2&&!LUCKY(q)&&!/^(wd|od|gy)\d/.test(q.id)&&q.c.length===4).sort((a,b)=>a.id<b.id?-1:1);
-  const r=rng(+day.replace(/-/g,''));r();const q=pool[Math.floor(r()*pool.length)];return {day,q,c:shuffle(q.c.map((t,i)=>({t,ok:i===0})),r)}}
-function drawDaily(){const el=$('#daily');if(!el)return;const {day,q,c}=dailyQ();const st=store.get('daily',{});const done=st.day===day?st:null;
-  const url=SHARE_URL+'?go=daily';
-  el.innerHTML=`<h2 style="margin:0 0 6px">📅 今日の1問 <small style="font-size:14px;color:var(--mute)">${day.slice(5).replace('-','/')}・みんな同じ問題</small></h2><p class="qtext" style="font-size:20px;margin:4px 0 10px">${esc(q.q)}</p>
-  <div class="choices">${c.map((x,i)=>`<button class="ch" data-di="${i}"${done?' disabled':''}><span class="k">${'ABCD'[i]}</span><span>${esc(x.t)}</span></button>`).join('')}</div><div id="dfb"></div>`;
-  const show=d=>{el.querySelectorAll('.ch').forEach((b,j)=>{b.disabled=true;if(c[j].ok)b.classList.add('ok');else if(j===d.i)b.classList.add('ng')});
-    const text=`【キヴォトス検定・今日の1問 ${day.slice(5).replace('-','/')}】${d.ok?'正解できた！⭕':'まちがえた…❌'} あなたは分かる？ #ブルアカ #キヴォトス検定 #ブルアカクイズ`;
-    $('#dfb').innerHTML=`<div class="fb ${d.ok?'ok':'ng'}" style="margin-top:10px">${d.ok?'正解！':'残念…'}　答え：${esc(q.c[0])}　<small>明日0時に次の問題</small></div><div style="margin-top:8px">${shareUI(text,url)}</div>`;wireShare(el)};
-  if(done){show(done);return}
-  el.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const i=+b.dataset.di,d={day,i,ok:c[i].ok};store.set('daily',d);markSeen(q.id);show(d)})}
 function startTorment(){if(tmDone()){home();return}
   const day=jday();store.set('tm_day',day);store.set('tm_res',{day,cnt:0});saveTm(false);
   const r=rng(Date.now());const pool=Q.filter(q=>q.g&&(q.mode==='s'||mode==='x'));
@@ -3050,7 +3038,6 @@ function home(){
   app.innerHTML=`
   <div id="waitban" class="waitban" hidden></div>
   ${newsHTML()}
-  <section class="panel daily" id="daily" style="margin:0 0 16px"></section>
   ${sp?'<p class="warn"><b>ネタバレあり</b>：メインストーリー（Vol.1〜最終編）の展開や正体に関わる問題が出ます。</p>':''}
   <div class="home">
     <div class="plays">
@@ -3082,7 +3069,6 @@ function home(){
       myImg=d;icon='img';store.set('img',d);store.set('icon','img');home();syncProfile(true)};
     img.onerror=()=>{im.textContent='画像を読み込めませんでした';URL.revokeObjectURL(url)};img.src=url};
   $('#nick').oninput=e=>{nick=e.target.value.trim();store.set('nick',nick)};
-  drawDaily();
   app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(!nick){nick='先生'+Math.floor(Math.random()*900+100);store.set('nick',nick)}g==='battle'?lobby():g==='torment'?startTorment():start(g)});
   $('#gosub').onclick=submitView;$('#gorev').onclick=reviewView;
   refreshRank();updateOnline();
@@ -3151,7 +3137,7 @@ const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new E
 /* お知らせ：日付ごと。今日（日本時間）の分、なければ最新日を開いて表示し、それ以外は折りたたむ */
 const NEWS=[
  ['2026-12-03',[
-  '📅 毎日変わる「今日の1問」。結果をシェアできます',
+  '🔗 解いた問題をシェアできるように（答えは伏せて出題）',
   '📲 ホーム画面に追加して、アプリのように遊べるように（上の「アプリとして追加」）',
   '🤥 新モード「ウソつき探し」と💭「連想ゲーム」（ランキングつき）',
   '🔔 対戦の早押し入力は、押した人だけが解答。間違えたら他の人が押せます']],
@@ -3273,10 +3259,27 @@ function showType(it){
   let waitStart=0;const WAIT=6;
   timers.push(setInterval(()=>{if(shown<full.length){shown++;qt.textContent=full.slice(0,shown);setRing(1,WAIT)}else{if(!waitStart){waitStart=performance.now();if(it.q.d===3&&!buzzed){hinted=true;$('#qh').textContent=headHint(it.q.c[0])}}const el=(performance.now()-waitStart)/1000;setRing(1-el/WAIT,WAIT-el);if(el>=WAIT)finishQ(false,0,true)}},110));
 }
+/* ===== 問題をシェア：答えは伏せ、選択肢つきで出題。リンク ?q=<id> を開くとその1問に挑戦できる ===== */
+function hashStr(t){let h=7;for(const ch of t)h=(h*31+ch.charCodeAt(0))%2147483646;return h}
+function qShareText(q){const c=shuffle(q.c,rng(hashStr(q.id)));let qt=q.q;if(qt.length>90)qt=qt.slice(0,88)+'…';
+  return `【キヴォトス検定】この問題わかる？\nQ. ${qt}\n${c.map((t,i)=>'ABCD'[i]+'. '+(t.length>24?t.slice(0,23)+'…':t)).join('\n')}\n${q.mode==='x'?'⚠️ネタバレあり ':''}#ブルアカ #キヴォトス検定`}
+function qShareBtn(id){return BYID[id]?`<button class="btn qsh" data-qs="${esc(id)}" style="min-height:36px;padding:4px 14px">🔗 この問題をシェア</button>`:''}
+function wireQShare(root){root.querySelectorAll('.qsh').forEach(b=>b.onclick=()=>{const id=b.dataset.qs,q=BYID[id];if(!q)return;let p=b.parentElement.querySelector('.qshp');
+  if(p){p.remove();return}p=document.createElement('div');p.className='qshp';p.style.cssText='flex-basis:100%;margin-top:8px;text-align:left';
+  p.innerHTML=`<p class="note" style="margin:0 0 6px">答えは伏せてシェアされます。リンクを開いた人は、この問題にそのまま挑戦できます。</p>`+shareUI(qShareText(q),SHARE_URL+'?q='+encodeURIComponent(id));b.parentElement.appendChild(p);wireShare(p)})}
+function startShared(id){const q=BYID[id];if(!q)return;clearT();view='play';
+  const go=()=>{run={fmt:'choice',single:true,mode:q.mode,diff:0,qs:[{q,c:shuffle(q.c.map((t,i)=>({t,ok:i===0})),rng(Date.now()))}],i:0,score:0,log:[]};next()};
+  if(q.mode==='x'){app.innerHTML=`<section class="panel" style="text-align:center"><h2>⚠️ ネタバレありの問題です</h2><p>メインストーリーの展開に関わる内容が含まれます。挑戦しますか？</p><div class="row" style="justify-content:center"><button class="btn pri" id="ok">挑戦する</button><button class="btn" id="no">やめてホームへ</button></div></section>`;$('#ok').onclick=go;$('#no').onclick=home;return}
+  go()}
+function finishSingle(){clearT();document.onkeydown=null;view='result';const l=run.log[0]||{},q=run.qs[0].q;
+  app.innerHTML=`<div class="result pop"><p style="margin:0;font-weight:800;color:var(--mute)">シェアされた問題</p><div class="big" style="font-size:clamp(40px,8vw,64px)">${l.ok?'⭕ 正解！':'❌ 残念…'}</div>
+  <p style="font-size:18px;font-weight:800">答え：${esc(q.c[0])}</p><div class="row" style="justify-content:center;flex-wrap:wrap">${qShareBtn(q.id)}</div>
+  <div class="row" style="justify-content:center"><button class="btn pri" id="more">ほかの問題も解く（10問）</button><button class="btn" id="hm">ホームへ</button></div></div>`;
+  wireQShare(app);$('#more').onclick=()=>{if(q.mode==='x')setMode('x');start('choice')};$('#hm').onclick=home;addPendingQa(run.log);flushQa()}
 function feedback(ok,pts,correct,timeout){
   const last=run.i===run.qs.length-1;
   const lk=run.log.length?run.log[run.log.length-1].k:null;
-  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ng'} pop"><span class="pts">+${pts}</span>${ok?'正解！':(timeout?'時間切れ':'不正解')}　答え：${esc(correct)}${rateHTML(lk)}</div><div class="row"><button class="btn pri" id="nx">${last?'結果を見る':'次の問題'}</button></div>`;
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ng'} pop"><span class="pts">+${pts}</span>${ok?'正解！':(timeout?'時間切れ':'不正解')}　答え：${esc(correct)}${rateHTML(lk)}</div><div class="row"><button class="btn pri" id="nx">${last?'結果を見る':'次の問題'}</button>${lk?qShareBtn(String(lk).replace(/^t:/,'')):''}</div>`;wireQShare($('#fb'));
   const go=()=>{document.onkeydown=null;run.i++;next()};
   $('#nx').onclick=go;$('#nx').focus();
   timers.push(setTimeout(()=>{document.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}},250));
@@ -3303,7 +3306,7 @@ async function resultImage(o){
   x.textAlign='left';x.fillStyle='#566b8a';x.font=F(700,22);x.fillText('aster-kivotos.github.io/kivotos-quiz  ・ 非公式ファンクイズ',110,535);
   return await new Promise(r=>cv.toBlob(r,'image/png'))}
 async function finish(){
-  if(run.tm)return finishTorment();
+  if(run.tm)return finishTorment();if(run.single)return finishSingle();
   clearT();document.onkeydown=null;view='result';
   const board=run.mode+'_'+run.fmt,cnt=run.log.filter(l=>l.ok).length,n=run.log.length;
   const max=run.log.reduce((a,l)=>a+Math.round(BASE[l.q.d||2]*1.5),0);const T=titleFor(run.score,max,n>0&&cnt===n);
@@ -3314,7 +3317,7 @@ async function finish(){
   <div class="row"><button class="btn pri" id="again">もう一度</button><button class="btn" id="hm">ランキングを見る</button></div>
   <div style="max-width:560px;margin:18px auto 0;text-align:left"><p style="font-weight:800;margin:0 0 8px">結果をシェア</p><div id="shr"></div>
   <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="imgsh">結果画像をシェア</button><button class="btn" id="imgdl">画像を保存</button></div><img id="imgpv" alt="結果画像" style="display:none;width:100%;margin-top:10px;border-radius:14px;border:1px solid var(--line)"><p class="note" id="imgmsg" style="margin:6px 0 0"></p></div>
-  <div class="review">${run.log.map(l=>`<div><span class="${l.ok?'y':'x'}">${l.ok?'○':'×'}</span><span>${esc(l.q.q)}　<b>${esc(l.q.c[0])}</b>　<small style="color:var(--mute)">${DL[l.q.d]}${rateTxt(l.k)?'・'+rateTxt(l.k):''}</small></span></div>`).join('')}</div></div>`;
+  <div class="review">${run.log.map(l=>`<div><span class="${l.ok?'y':'x'}">${l.ok?'○':'×'}</span><span>${esc(l.q.q)}　<b>${esc(l.q.c[0])}</b>　<small style="color:var(--mute)">${DL[l.q.d]}${rateTxt(l.k)?'・'+rateTxt(l.k):''}</small>${BYID[String(l.k).replace(/^t:/,'')]?` <button class="qsh" data-qs="${esc(String(l.k).replace(/^t:/,''))}" title="この問題をシェア" aria-label="この問題をシェア" style="border:0;background:none;cursor:pointer;font-size:15px;padding:0 4px">🔗</button>`:''}</span></div>`).join('')}</div></div>`;wireQShare(app);
   const f=run.fmt;$('#again').onclick=()=>start(f);$('#hm').onclick=()=>{tab=f;home()};
   let pct=null;
   const text=()=>`キヴォトス検定で${run.score}点！称号【${T[1]}】${pct?`（ランキング上位${pct}%）`:''} ${cnt}/${n}問正解・${sub} #ブルアカ #キヴォトス検定 #ブルアカクイズ`;
@@ -3523,9 +3526,10 @@ function battleQ(g){
 }
 
 setMode(mode);boot();
-/* 共有リンクの ?go=モード で、そのモードをすぐ開く（daily は今日の1問へスクロール） */
-try{const go=new URLSearchParams(location.search).get('go');if(go)history.replaceState(null,'',location.pathname);
-  if(go==='daily'){const d=$('#daily');if(d)setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),300)}
+/* 共有リンクの ?go=モード で、そのモードをすぐ開く（?q=<問題ID> はシェアされた1問） */
+try{const go=new URLSearchParams(location.search).get('go')||'';if(go)history.replaceState(null,'',location.pathname);
+  const qid=new URLSearchParams(location.search).get('q');if(qid)history.replaceState(null,'',location.pathname);
+  if(qid&&BYID[qid])setTimeout(()=>startShared(qid),200);
   else if(['choice','type','who','serif','liar','rensou','torment','battle'].includes(go)){const b=app.querySelector(`[data-go="${go}"]`);if(b&&!b.disabled)setTimeout(()=>b.click(),200)}}catch(e){}
 }
 </script>

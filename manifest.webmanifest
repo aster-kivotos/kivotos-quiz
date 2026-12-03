@@ -2,27 +2,78 @@
   "id": "./",
   "name": "キヴォトス検定｜ブルアカ ファンクイズ",
   "short_name": "キヴォトス検定",
-  "description": "ブルーアーカイブのファンメイド非公式クイズ。4択・早押し・セリフ当て・ウソつき探し・連想ゲーム、今日の1問とオンライン対戦。",
+  "description": "ブルーアーカイブのファンメイド非公式クイズ。4択・早押し・セリフ当て・ウソつき探し・連想ゲームとオンライン対戦。",
   "lang": "ja",
   "dir": "ltr",
   "start_url": "./?source=app",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#dff0ff",
   "theme_color": "#1288f5",
-  "categories": ["games", "entertainment", "education"],
+  "categories": [
+    "games",
+    "entertainment",
+    "education"
+  ],
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
-    {"name": "今日の1問", "short_name": "今日の1問", "url": "./?go=daily", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "総力戦 TORMENT", "short_name": "TORMENT", "url": "./?go=torment", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "オンライン対戦", "short_name": "対戦", "url": "./?go=battle", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+    {
+      "name": "総力戦 TORMENT",
+      "short_name": "TORMENT",
+      "url": "./?go=torment",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "オンライン対戦",
+      "short_name": "対戦",
+      "url": "./?go=battle",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
