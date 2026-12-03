@@ -24,9 +24,21 @@
 <meta name="theme-color" content="#1288f5">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/splash-1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/splash-1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/splash-1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/splash-1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/splash-1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/splash-1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/splash-828x1792.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/splash-750x1334.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="splash/splash-1242x2208.jpg">
+<link rel="apple-touch-startup-image" media="screen and (device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="splash/splash-640x1136.jpg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="キヴォトス検定">
+<meta name="application-name" content="キヴォトス検定">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>html,body{margin:0}[hidden]{display:none!important}.news{margin:0 0 16px;padding:10px 16px;border-radius:16px;background:var(--blue2);border:1px solid var(--line);font-size:14px;line-height:1.6}.news h3{margin:0 0 4px;font-size:15px;color:var(--blue)}.news details{border-top:1px dashed var(--line);padding:4px 0}.news details:first-of-type{border-top:0}.news summary{cursor:pointer;font-weight:800;color:var(--blue);padding:4px 0}.news ul{margin:2px 0 6px;padding-left:1.3em}.news li{margin:2px 0}.notice{margin:0 0 16px;padding:12px 16px;border-radius:16px;background:var(--blue2);border:1px solid var(--line);font-size:14px;line-height:1.6}.notice b{display:block;color:var(--blue)}.online{margin:0 0 10px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.online .dot{flex:none;width:10px;height:10px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 4px rgba(46,204,113,.2)}img{max-width:100%}</style>
 </head>
@@ -67,6 +79,11 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:
 .play .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:var(--blue2);color:var(--blue);font-weight:900;font-size:24px}
 .play.pk .ic{background:var(--pink2);color:var(--pink)}
 .play.tm{background:linear-gradient(135deg,#1e1030,#3b0f2e);border-color:#7c3aed;color:#fff}.play.tm .ic{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}.play.tm span{color:#e9d5ff}.play.tm .go{color:#f9a8d4}
+.isteps{margin:6px 0 8px;padding-left:1.4em;font-size:17px;line-height:2}.ishare{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--blue2);color:var(--blue);font-weight:900}
+/* ホーム画面から開いたとき（アプリ表示）：ノッチを避け、共有ボタンなどを控えめに */
+html.app body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}html.app .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+html.app{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}html.app .sub::after{content:' ・ アプリ版';color:var(--pink);font-weight:800}
+@media (display-mode: standalone){body{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}}
 .play.tm:disabled{opacity:.6;transform:none;cursor:default}
 .play b{font-size:21px;display:block;line-height:1.2}
 .play span{color:var(--mute);font-size:14px}
@@ -187,15 +204,16 @@ footer{color:var(--mute);font-size:12px;margin-top:28px;text-align:center}
 <div class="wrap">
   <div class="top">
     <div class="brand">
-      <svg viewBox="0 0 54 54" aria-hidden="true"><ellipse cx="27" cy="27" rx="24" ry="24" fill="none" stroke="var(--blue)" stroke-width="5"/><ellipse cx="27" cy="27" rx="15" ry="15" fill="none" stroke="var(--pink)" stroke-width="3" stroke-dasharray="6 5"/><circle cx="27" cy="27" r="5" fill="var(--blue)"/></svg>
+      <img src="icon.svg" width="54" height="54" alt="" style="border-radius:14px;box-shadow:0 4px 12px rgba(18,104,216,.25)">
       <div><h1>キヴォトス検定</h1><p class="sub">ブルーアーカイブのファンメイド非公式クイズ</p></div>
     </div>
     <div class="seg" role="group" aria-label="出題範囲">
       <button id="m-s" aria-pressed="true">ネタバレなし</button>
       <button id="m-x" class="sp" aria-pressed="false">ネタバレあり</button>
     </div>
-    <button class="btn" id="shbtn" aria-expanded="false">共有する</button>
+    <button class="btn pri" id="instbtn" hidden>📲 アプリとして追加</button><button class="btn" id="shbtn" aria-expanded="false">共有する</button>
   </div>
+  <section class="panel" id="instpanel" hidden style="margin-bottom:18px"></section>
   <section class="panel" id="shpanel" hidden style="margin-bottom:18px"><h2>このクイズを友だちに教える</h2><div id="shbody"></div></section>
   <main id="app"></main>
   <footer><nav style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:6px"><a href="students/">生徒プロフィール一覧</a><a href="modes/serif.html">セリフ当て</a><a href="modes/liar.html">ウソつき探し</a><a href="modes/rensou.html">連想ゲーム</a><a href="modes/who.html">誰でしょう？</a><a href="modes/torment.html">総力戦TORMENT</a><a href="modes/battle.html">オンライン対戦</a></nav>非公式ファン作品です。ゲームの画像・ロゴ・音楽は使用していません。問題の内容は日本版を基準にしています。</footer>
@@ -2851,6 +2869,21 @@ function installUI(){
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const how=deferredInstall?'<button class="btn pri" id="inst">ホーム画面に追加する</button>':ios?'<p style="margin:0">Safariの下にある共有ボタン（□に↑のマーク）をタップして、「ホーム画面に追加」を選んでください。</p>':'<p style="margin:0">ブラウザのメニュー（︙）から「ホーム画面に追加」または「アプリをインストール」を選んでください。</p>';
   return `<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><h3 style="margin:0 0 8px;font-size:17px">アプリとしてホーム画面に置く</h3>${how}</div>`}
+/* ===== アプリとして追加（Android/Chrome はインストール画面、iPhone は手順を案内。追加済み・アプリで開いているときは出さない） ===== */
+(()=>{const btn=$('#instbtn'),pn=$('#instpanel');let ev=null;
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),iosSafari=ios&&!/CriOS|FxiOS|EdgiOS|GSA|Line\/|Instagram|FBAN|FBAV|Twitter/.test(ua);
+  if(standalone()){document.documentElement.classList.add('app');return}
+  if(ios)btn.hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;btn.hidden=false});
+  addEventListener('appinstalled',()=>{btn.hidden=true;pn.hidden=true;ev=null});
+  btn.onclick=async()=>{if(ev){ev.prompt();try{const r=await ev.userChoice;if(r.outcome==='accepted')btn.hidden=true}catch(e){}ev=null;return}
+    pn.hidden=!pn.hidden;if(pn.hidden)return;
+    pn.innerHTML=`<h2>📲 ホーム画面に追加して、アプリのように使う</h2>`+(iosSafari?`<ol class="isteps"><li>画面下（iPadは上）の <b>共有ボタン</b> <span class="ishare" aria-hidden="true">⬆︎</span> をタップ</li><li>メニューを少し下にスクロールして <b>「ホーム画面に追加」</b> をタップ</li><li>右上の <b>「追加」</b> をタップ</li></ol><p class="note">ホーム画面のアイコンから開くと、全画面で遊べます。</p>`
+      :ios?`<p>いまのアプリ内ブラウザからは追加できません。右上や下のメニューから <b>「Safariで開く」</b> を選び、Safari でもう一度このボタンを押してください。</p>`
+      :`<p>ブラウザのメニュー（︙）から <b>「ホーム画面に追加」</b> または <b>「アプリをインストール」</b> を選んでください。</p>`)+`<div class="row"><button class="btn" id="instclose">閉じる</button></div>`;
+    $('#instclose').onclick=()=>{pn.hidden=true}};
+})();
 $('#shbtn').onclick=()=>{const p=$('#shpanel');p.hidden=!p.hidden;$('#shbtn').setAttribute('aria-expanded',String(!p.hidden));if(!p.hidden){$('#shbody').innerHTML=shareUI('ブルアカのファンクイズ「キヴォトス検定」で遊ぼう！ネタバレなし・ありの2部門 #ブルアカ #キヴォトス検定');wireShare(p);$('#shbody').insertAdjacentHTML('beforeend',installUI());const ib=$('#inst');if(ib)ib.onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;ib.remove()}}};
 const bkey=(m,k)=>k==='rate'?'rate_'+m:m+'_'+k;
 /* 2026-12-01 ランキングリセット：これより前の点数・レート・戦績は読み込み時に無視し、次の書き込みで消す */
@@ -3119,6 +3152,7 @@ const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new E
 const NEWS=[
  ['2026-12-03',[
   '📅 毎日変わる「今日の1問」。結果をシェアできます',
+  '📲 ホーム画面に追加して、アプリのように遊べるように（上の「アプリとして追加」）',
   '🤥 新モード「ウソつき探し」と💭「連想ゲーム」（ランキングつき）',
   '🔔 対戦の早押し入力は、押した人だけが解答。間違えたら他の人が押せます']],
  ['2026-12-02',[
