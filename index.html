@@ -3073,6 +3073,9 @@ const N=10, TCH=15, TTY=15;
 const ELIM_AT={3:[6,10],2:[9]},HPEN=[1,.85,.7];
 const elimN=(d,el,q)=>q&&q.cat==='ウソつき'?0:(ELIM_AT[d]||[]).filter(s=>el>=s).length;/* ウソつきはヒントの時間で難易度が分かるので出さない */
 function applyElim(c,n){let k=0;app.querySelectorAll('.ch').forEach((b,j)=>{if(!c[j].ok&&k<n){k++;if(!b.classList.contains('elim')){b.classList.add('elim');b.disabled=true}}});const h=$('#qh');if(h)h.textContent=n?`💡ヒント：選択肢を${n}つ消しました（得点×${HPEN[n]}）`:''}
+/* 頭文字ヒントを出さない問題：答えの候補が少ない・数字・短い答え（頭文字だけでほぼ答えになるため） */
+const NOHINT=/攻撃タイプ|防御タイプ|年齢|何年生|武器種|ポジション|排出率|何枚|何回|何倍|何色|いくつ|何人|身長|誕生日|学年|何月|何歳|何%|何％/;
+const hintable=q=>!NOHINT.test(q.q)&&[...String(q.c[0])].length>=4&&!/^[0-9０-９]/.test(q.c[0]);
 const headHint=a=>`💡ヒント：頭文字は「${[...a][0]}」（${[...a].length}文字・得点×0.7）`;
 const KINDS=[['choice','選択式'],['type','早押し入力'],['who','誰でしょう'],['serif','セリフ当て'],['liar','ウソつき'],['rensou','連想'],['rate','対戦レート']];
 const SHARE_URL='https://aster-kivotos.github.io/kivotos-quiz/';
@@ -3472,6 +3475,8 @@ async function syncProfile(show){
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,rj)=>setTimeout(()=>rj(new Error('timeout')),ms))]);
 /* お知らせ：日付ごと。今日（日本時間）の分、なければ最新日を開いて表示し、それ以外は折りたたむ */
 const NEWS=[
+ ['2026-12-04',[
+  '💡 早押しの頭文字ヒントは少し考えてから出るように。答えがほぼ分かってしまう問題（タイプ・数字など）では出しません']],
  ['2026-12-03',[
   '📚 問題を54問追加（新しい募集ルール・確定演出・新生徒など）',
   '🎰 募集シミュレーターを追加（新ガチャルール・確定演出つき。開催中のマナミ／ウララ募集を回せます）',
@@ -3600,7 +3605,7 @@ function showType(it){
   $('#push').onclick=buzz;
   document.onkeydown=e=>{if((e.code==='Space'||e.key===' ')&&!buzzed&&!done){e.preventDefault();buzz()}};
   let waitStart=0;const WAIT=6;
-  timers.push(setInterval(()=>{if(shown<full.length){shown++;qt.textContent=full.slice(0,shown);setRing(1,WAIT)}else{if(!waitStart){waitStart=performance.now();if(it.q.d===3&&!buzzed){hinted=true;$('#qh').textContent=headHint(it.q.c[0])}}const el=(performance.now()-waitStart)/1000;setRing(1-el/WAIT,WAIT-el);if(el>=WAIT)finishQ(false,0,true)}},110));
+  timers.push(setInterval(()=>{if(shown<full.length){shown++;qt.textContent=full.slice(0,shown);setRing(1,WAIT)}else{if(!waitStart)waitStart=performance.now();const el=(performance.now()-waitStart)/1000;if(el>=WAIT/2&&!hinted&&it.q.d===3&&!buzzed&&hintable(it.q)){hinted=true;$('#qh').textContent=headHint(it.q.c[0])}setRing(1-el/WAIT,WAIT-el);if(el>=WAIT)finishQ(false,0,true)}},110));
 }
 /* ===== 問題をシェア：答えは伏せ、選択肢つきで出題。リンク ?q=<id> を開くとその1問に挑戦できる ===== */
 function hashStr(t){let h=7;for(const ch of t)h=(h*31+ch.charCodeAt(0))%2147483646;return h}
@@ -3862,10 +3867,10 @@ function battleQ(g){
   const waitMsg='<div class="fb">回答しました。ほかの先生を待っています…</div>';
   if(mine){mark();lock();$('#fb').innerHTML=waitMsg}
   const t0=B.qT0&&B.qKey===g.ep+':'+g.qi?B.qT0:performance.now();B.qT0=t0;B.qKey=g.ep+':'+g.qi;
-  const done=()=>B&&B.myA&&B.myA.q===g.qi&&B.myA.ep===g.ep;const tHint=k==='type'?q.q.length*0.11+4:1e9;
+  const done=()=>B&&B.myA&&B.myA.q===g.qi&&B.myA.ep===g.ep;const tHint=k==='type'?q.q.length*0.11+7:1e9;
   const submit=(ok,pts,i)=>{if(!B||done())return;const el=Math.round((performance.now()-t0))/1000;B.score+=pts;B.myA={q:g.qi,ep:g.ep,i,ok,pts,el};B.named.presence({score:B.score,a:{q:g.qi,ep:g.ep,ok,el,u:uid||''}}).catch(()=>{});
     app.querySelectorAll('.ch').forEach((b,j)=>{b.disabled=true;if(j===i)b.style.borderColor='var(--blue)'});lock();$('#fb').innerHTML=k==='type'&&!ok?'<div class="fb ng">❌ 不正解（または時間切れ）。この問題はもう答えられません</div>':waitMsg};
-  const tick=()=>{const el=(performance.now()-t0)/1000;setRing(1-el/LIM,LIM-el);drawText(el);if(!done()){if(k==='choice'){const n=elimN(q.d,el,q);if(n)applyElim(c,n)}else if(k==='type'&&q.d===3&&el>=tHint){const h=$('#qh');if(h&&!h.textContent)h.textContent=headHint(q.c[0])}}if(k==='who')drawHints(hintsAt(el));if(k==='type'){drawBz(el);const mb=myBz(),h=holder(el);if(mb&&h&&h.isMe&&!done()){const r=TBZ-(el-mb.el);const t=$('#bzt');if(t)t.textContent=`解答の持ち時間：あと${Math.max(0,Math.ceil(r))}秒`;if(r<=0)submit(false,0,-1);return}}if(el>=LIM&&!done())submit(false,0,-1)};
+  const tick=()=>{const el=(performance.now()-t0)/1000;setRing(1-el/LIM,LIM-el);drawText(el);if(!done()){if(k==='choice'){const n=elimN(q.d,el,q);if(n)applyElim(c,n)}else if(k==='type'&&q.d===3&&el>=tHint&&hintable(q)){const h=$('#qh');if(h&&!h.textContent)h.textContent=headHint(q.c[0])}}if(k==='who')drawHints(hintsAt(el));if(k==='type'){drawBz(el);const mb=myBz(),h=holder(el);if(mb&&h&&h.isMe&&!done()){const r=TBZ-(el-mb.el);const t=$('#bzt');if(t)t.textContent=`解答の持ち時間：あと${Math.max(0,Math.ceil(r))}秒`;if(r<=0)submit(false,0,-1);return}}if(el>=LIM&&!done())submit(false,0,-1)};
   const isQ=b=>b&&b.q===g.qi&&b.ep===g.ep;
   const myBz=()=>B&&isQ(B.myBz)?B.myBz:null;
   const bzOf=p=>p.isMe?myBz():isQ(p.presence.bz)?p.presence.bz:null;
@@ -3876,7 +3881,7 @@ function battleQ(g){
   const drawBz=el=>{const h=holder(el);const st=done()?'done':h&&h.isMe?'me':h?'o:'+h.peer:el>=LIM?'end':'free';if(st===bzState)return;bzState=st;const bz=$('#bz');if(!bz)return;
     if(st==='done'||st==='end'){bz.innerHTML='';return}
     if(st==='me'){bz.innerHTML=`<form class="ansrow" id="af"><input id="ai" autocomplete="off" placeholder="答えを入力（名前だけ・ひらがなOK）" aria-label="答え"><button>回答</button></form>${JHELP}<p class="note" id="bzt" style="font-weight:800;color:var(--pink)"></p>`;const ai=$('#ai');ai.focus();
-      $('#af').onsubmit=e=>{e.preventDefault();const v=ai.value;if(!norm(v))return;const ok=judge(q,v);const be=(myBz()||{el:LIM}).el;submit(ok,ok?Math.round(ptsFor(q.d,Math.max(0,LIM-be)/LIM)*(q.d===3&&be>=tHint?.7:1)):0,-1)};return}
+      $('#af').onsubmit=e=>{e.preventDefault();const v=ai.value;if(!norm(v))return;const ok=judge(q,v);const be=(myBz()||{el:LIM}).el;submit(ok,ok?Math.round(ptsFor(q.d,Math.max(0,LIM-be)/LIM)*(q.d===3&&hintable(q)&&be>=tHint?.7:1)):0,-1)};return}
     if(st.startsWith('o:')){bz.innerHTML=`<p class="fb pop">🔔 ${esc(h.presence.nick)} が解答中…（間違えたら、また押せます）</p>`;return}
     bz.innerHTML=`<button class="bigbtn" id="push">押す！<small style="font-size:14px;font-weight:700">（スペースキー）</small></button><p class="note">押した人だけが答えられます。間違えるとその問題はもう答えられません</p>`;$('#push').onclick=doBuzz};
   if(k==='type')document.onkeydown=e=>{if(view==='battle'&&bzState==='free'&&(e.code==='Space'||e.key===' ')){e.preventDefault();doBuzz()}};else document.onkeydown=null;
